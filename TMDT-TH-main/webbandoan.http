@@ -1,0 +1,6 @@
+@webbandoan_HostAddress = http://localhost:5097
+
+GET {{webbandoan_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

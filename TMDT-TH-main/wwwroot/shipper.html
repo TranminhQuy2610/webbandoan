@@ -1,0 +1,638 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipper Dashboard – FoodApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
+    <style>
+        :root {
+            --brand: #FF6B35;
+            --dark: #1a1a2e;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+        }
+
+        .shipper-header {
+            background: linear-gradient(135deg, var(--dark), #0f3460);
+            color: #fff;
+            padding: 20px 0;
+        }
+
+        .shipper-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 3px solid var(--brand);
+            object-fit: cover;
+        }
+
+        .shipper-name {
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .shipper-phone {
+            color: rgba(255, 255, 255, .6);
+            font-size: .82rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, .12);
+            border-radius: 50px;
+            padding: 6px 18px;
+            font-size: .82rem;
+            font-weight: 700;
+        }
+
+            .stat-pill span {
+                color: var(--brand);
+                font-size: 1rem;
+            }
+
+        .order-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .07);
+            margin-bottom: 14px;
+            overflow: hidden;
+            transition: 0.3s;
+            border-left: 4px solid var(--brand);
+        }
+
+            .order-card.delivering {
+                border-left-color: #7c3aed;
+            }
+
+            .order-card.done {
+                border-left-color: #16a34a;
+                opacity: .6;
+            }
+
+        .order-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-id-badge {
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .order-card-body {
+            padding: 14px 18px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: .875rem;
+        }
+
+            .info-row i {
+                color: var(--brand);
+                margin-top: 2px;
+                flex-shrink: 0;
+            }
+
+        .info-val {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .order-amount {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--brand);
+        }
+
+        .order-actions {
+            padding: 12px 18px;
+            background: #fafafa;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: .875rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .chat-stream {
+            height: 300px;
+            overflow-y: auto;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg-line {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+            .msg-line.customer {
+                background: #e9ecef;
+                color: #333;
+                align-self: flex-start;
+                border-bottom-left-radius: 4px;
+            }
+
+            .msg-line.shipper {
+                background: var(--brand);
+                color: #fff;
+                align-self: flex-end;
+                border-bottom-right-radius: 4px;
+            }
+
+        .btn-mini {
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .btn-pickup {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+            .btn-pickup:hover {
+                background: #2563eb;
+            }
+
+        .btn-done {
+            background: #10b981;
+            color: #fff;
+        }
+
+            .btn-done:hover {
+                background: #059669;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            opacity: .3;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+            .btn-logout:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+    </style>
+</head>
+
+<body>
+
+    <div class="shipper-header">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <img src="https://ui-avatars.com/api/?name=S&background=FF6B35&color=fff&size=100" class="shipper-avatar me-3" id="s-avatar" width="52" height="52">
+                    <div>
+                        <div class="shipper-name" id="s-name">Đang tải...</div>
+                        <div class="shipper-phone" id="s-phone"><i class="bi bi-telephone me-1"></i>--</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn-logout" onclick="refreshOrders()"><i class="bi bi-arrow-clockwise me-1"></i>Làm mới</button>
+                    <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-left me-1"></i>Thoát</button>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-pill">Đang giao: <span id="count-delivering">0</span></div>
+                <div class="stat-pill">Chờ lấy: <span id="count-pending">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <div class="card mb-4 border-0 shadow-sm" style="border-radius: 14px; overflow: hidden;">
+            <div class="card-header bg-white fw-bold py-3 text-dark d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-map-fill text-danger me-2"></i>BẢN ĐỒ HÀNH TRÌNH GIAO HÀNG (LIVE)</span>
+                <span class="badge bg-success small animate-pulse" id="gps-status" style="font-size: 0.75rem;">GPS Sẵn sàng</span>
+            </div>
+            <div id="map" style="height: 350px; width: 100%; z-index: 1;"></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-list-check me-2" style="color:var(--brand)"></i>DANH SÁCH ĐƠN HÀNG MỚI</h6>
+            <span class="text-muted small" id="last-refresh"></span>
+        </div>
+        <div id="order-list">
+            <div class="text-center py-5">
+                <div class="spinner-border" style="color:var(--brand)"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="modal fade" id="chatModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                <div class="modal-header bg-dark text-white border-0 py-3">
+                    <h5 class="modal-title fs-6 fw-bold" id="chatTitle"><i class="bi bi-chat-left-dots me-2"></i> Nhắn tin với khách hàng</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body bg-white p-3">
+                    <div class="chat-stream" id="chatContent"></div>
+                    <form id="chatForm" class="mt-3">
+                        <div class="input-group">
+                            <input type="text" id="chatInput" class="form-control border-2 py-2" placeholder="Nhập tin nhắn trả lời khách..." required autocomplete="off" style="border-radius: 10px 0 0 10px; font-size: 0.9rem;">
+                            <button class="btn btn-primary px-4" type="submit" style="border-radius: 0 10px 10px 0; background: var(--brand); border: none; font-weight: 700;">GỬI</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 1. KIỂM TRA QUYỀN TRUY CẬP HỆ THỐNG nghiêm ngặt
+        (function () {
+            const role = localStorage.getItem('userRole');
+            if (role !== 'Shipper') {
+                alert('Bạn cần đăng nhập bằng tài khoản Shipper để vào hệ thống!');
+                window.location.href = 'shipper-auth.html';
+            }
+        })();
+
+        // 2. HIỂN THỊ THÔNG TIN TÀI XẾ
+        const shipperName = localStorage.getItem('username') || 'Shipper';
+        const shipperPhone = localStorage.getItem('userId') || 'N/A';
+        document.getElementById('s-name').innerText = shipperName;
+        document.getElementById('s-phone').innerText = shipperPhone;
+        document.getElementById('s-avatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(shipperName)}&background=FF6B35&color=fff&size=100`;
+
+        let allOrders = [];
+        let locationInterval = null;
+
+        // KHỞI TẠO BẢN ĐỒ LEAFLET TRỰC QUAN BAN ĐẦU
+        let map = L.map('map').setView([10.7932, 106.6455], 14); // Tọa độ trung tâm HCM mặc định
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        let currentRoutingControl = null;
+        let shipperMarker = null;
+
+        // Hàm cập nhật vị trí live & tự động vẽ đường đi từ shipper đến khách
+        function updateMapRoute(shipperLat, shipperLng, customerLat, customerLng) {
+            if (!shipperMarker) {
+                shipperMarker = L.marker([shipperLat, shipperLng]).addTo(map).bindPopup("Vị trí của bạn (Shipper)").openPopup();
+            } else {
+                shipperMarker.setLatLng([shipperLat, shipperLng]);
+            }
+
+            if (customerLat && customerLng) {
+                if (currentRoutingControl) {
+                    map.removeControl(currentRoutingControl);
+                }
+                currentRoutingControl = L.Routing.control({
+                    waypoints: [
+                        L.latLng(shipperLat, shipperLng),
+                        L.latLng(customerLat, customerLng)
+                    ],
+                    lineOptions: { styles: [{ color: '#FF6B35', weight: 6 }] },
+                    addWaypoints: false,
+                    draggableWaypoints: false,
+                    fitSelectedRoutes: true
+                }).addTo(map);
+            } else {
+                map.setView([shipperLat, shipperLng], 16);
+            }
+        }
+
+        async function refreshOrders() {
+            await loadOrders();
+        }
+
+        // 3. TẢI DANH SÁCH ĐƠN HÀNG TỪ SERVER SQL SERVER
+        async function loadOrders() {
+            const list = document.getElementById('order-list');
+            try {
+                const res = await fetch('/api/Orders/shipper-pending');
+                if (!res.ok) throw new Error('API lỗi ' + res.status);
+                allOrders = await res.json();
+                updateStats();
+                renderOrders(allOrders);
+                document.getElementById('last-refresh').innerText = 'Cập nhật: ' + new Date().toLocaleTimeString('vi-VN');
+            } catch (err) {
+                list.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">⚠️</div>
+                            <p class="fw-bold mt-3">Không kết nối được server</p>
+                            <p class="text-muted">${err.message}</p>
+                            <button onclick="loadOrders()" class="btn btn-sm text-white" style="background:var(--brand);border-radius:10px;padding:10px 24px;font-weight:700">Thử lại</button>
+                        </div>`;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('count-pending').innerText = allOrders.length;
+        }
+
+        // 4. HIỂN THỊ ĐƠN HÀNG RA HTML VỚI NÚT KHÔNG LÀM LOAD LẠI TRANG
+        function renderOrders(orders) {
+            const list = document.getElementById('order-list');
+            if (!orders || orders.length === 0) {
+                list.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <h5 class="fw-bold mt-3">Hết đơn hàng mới!</h5>
+                            <p class="text-muted">Không có đơn nào đang chờ giao. Nhấn Làm mới để kiểm tra.</p>
+                        </div>`;
+                return;
+            }
+            list.innerHTML = orders.map(ord => {
+                const id = ord.orderID || ord.orderId || ord.id;
+                const customerName = ord.receiverName || 'Khách hàng';
+
+                return `
+                        <div class="order-card" id="card-${id}">
+                            <div class="order-head">
+                                <div class="order-id-badge">#Đơn ${id}</div>
+                                <span class="badge" style="background:#fff8f0;color:var(--brand);font-weight:700;border:1px solid #ffe5cc">⏳ Chờ giao</span>
+                            </div>
+                            <div class="order-card-body">
+                                <div class="info-row"><i class="bi bi-person"></i><span class="info-val">${customerName}</span></div>
+
+                                <div class="info-row">
+                                    <i class="bi bi-telephone"></i>
+                                    <a href="tel:${ord.receiverPhone}" class="btn btn-sm btn-outline-success btn-mini me-2"><i class="bi bi-telephone-fill"></i> Gọi điện</a>
+                                    <span class="info-val" style="color:#666">${ord.receiverPhone || 'N/A'}</span>
+                                </div>
+
+                                <div class="info-row"><i class="bi bi-geo-alt"></i><span class="info-val">${ord.receiverAddress || 'Chưa có địa chỉ'}</span></div>
+                                <div class="mt-2 order-amount">${(ord.totalAmount || 0).toLocaleString('vi-VN')}đ <small style="font-size:.75rem;color:#888;font-weight:400">COD</small></div>
+                            </div>
+
+                            <div class="p-3 bg-light border-top d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-dark btn-mini flex-1" onclick="focusOrderMap(${id})">
+                                    <i class="bi bi-geo-fill"></i> 📍 Xem trên Map App
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary btn-mini flex-1" onclick="openChatBox(${id}, '${customerName}')">
+                                    <i class="bi bi-chat-dots"></i> 💬 Nhắn tin (Khách)
+                                </button>
+                            </div>
+
+                            <div class="order-actions" id="btn-group-${id}">
+                                <button class="btn-action btn-pickup" onclick="pickupOrder(${id})"><i class="bi bi-bag-check"></i> Xác nhận lấy hàng & Định vị</button>
+                            </div>
+                        </div>`;
+            }).join('');
+        }
+
+        // Hàm giúp tập trung map vào tọa độ đơn cụ thể
+        function focusOrderMap(id) {
+            const ord = allOrders.find(o => (o.orderID || o.orderId || o.id) === id);
+            if (ord && ord.receiverLat && ord.receiverLng) {
+                map.setView([ord.receiverLat, ord.receiverLng], 16);
+                L.marker([ord.receiverLat, ord.receiverLng]).addTo(map).bindPopup(`Vị trí đơn #${id}`).openPopup();
+            } else {
+                alert("Đơn hàng này chưa thiết lập tọa độ cụ thể trên DB, hệ thống định vị mặc định!");
+            }
+        }
+
+        // 5. XỬ LÝ NHẬN ĐƠN VÀ ĐỊNH VỊ GPS LIÊN TỤC GỬI VỀ HUB SIGNALR
+        async function pickupOrder(id) {
+            if (!confirm(`Xác nhận bạn sẽ đi giao đơn hàng #${id}?`)) return;
+
+            const btnGroup = document.getElementById(`btn-group-${id}`);
+            const card = document.getElementById(`card-${id}`);
+
+            try {
+                const res = await fetch(`/api/Orders/admin-update-status/${id}?newStatus=Delivering`, { method: 'PUT' });
+                if (res.ok) {
+                    card.classList.add('delivering');
+                    btnGroup.innerHTML = `<button class="btn-action btn-done" onclick="finishOrder(${id})"><i class="bi bi-check2-circle"></i> Giao thành công</button>`;
+                    alert(`Đã nhận đơn #${id}. Hệ thống bắt đầu kết nối GPS định vị live đường đi!`);
+                    document.getElementById('count-delivering').innerText = parseInt(document.getElementById('count-delivering').innerText) + 1;
+
+                    if (connection && connection.state === signalR.HubConnectionState.Connected) {
+                        connection.invoke("JoinOrderGroup", id.toString()).catch(err => console.error(err));
+
+                        if (navigator.geolocation) {
+                            locationInterval = setInterval(() => {
+                                navigator.geolocation.getCurrentPosition((position) => {
+                                    const lat = position.coords.latitude;
+                                    const lng = position.coords.longitude;
+
+                                    // Bắn tín hiệu sang hub .NET
+                                    connection.invoke("UpdateLocation", id.toString(), lat, lng, "Tài xế đang di chuyển...")
+                                        .catch(err => console.error(err));
+
+                                    // Vẽ live hành trình trên bản đồ của Shipper
+                                    const currentOrder = allOrders.find(o => (o.orderID || o.orderId || o.id) === id);
+                                    const destLat = currentOrder ? currentOrder.receiverLat : null;
+                                    const destLng = currentOrder ? currentOrder.receiverLng : null;
+
+                                    updateMapRoute(lat, lng, destLat, destLng);
+                                });
+                            }, 5000); // 5 giây đồng bộ bản đồ 1 lần
+                        }
+                    }
+                } else {
+                    alert('Lỗi nhận đơn từ Server!');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Lỗi kết nối hệ thống!');
+            }
+        }
+
+        // 6. EVENT HOÀN THÀNH ĐƠN HÀNG GỬI VỀ BACKEND SQL
+        async function finishOrder(id) {
+            if (!confirm(`Xác nhận đơn #${id} đã giao thành công?`)) return;
+            try {
+                const res = await fetch(`/api/Orders/shipper-update/${id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'Completed' })
+                });
+                if (res.ok) {
+                    const card = document.getElementById(`card-${id}`);
+                    card.classList.add('done');
+                    card.querySelector('.order-head').innerHTML += ` <span class="badge bg-success ms-2">✅ Hoàn thành</span>`;
+                    document.getElementById(`btn-group-${id}`).innerHTML = `<span class="text-success fw-bold" style="padding:10px"><i class="bi bi-check-circle me-1"></i>Đã giao thành công!</span>`;
+
+                    if (locationInterval) clearInterval(locationInterval);
+
+                    setTimeout(() => {
+                        card.remove();
+                        const delEl = document.getElementById('count-delivering');
+                        if (parseInt(delEl.innerText) > 0) delEl.innerText = parseInt(delEl.innerText) - 1;
+                    }, 2000);
+                } else {
+                    alert('Lỗi cập nhật trạng thái!');
+                }
+            } catch {
+                alert('Lỗi kết nối server!');
+            }
+        }
+
+        // ==========================================
+        // 7. REAL-TIME CHAT QUA SIGNALR & DATABASE
+        // ==========================================
+        let currentChatOrderId = null;
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/orderHub")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.start().then(() => {
+            console.log("⚡ Đã kết nối thành công mạch Real-time với Server!");
+        }).catch(err => console.error("Lỗi kết nối SignalR: ", err));
+
+        connection.on("ReceiveMessage", function (sender, message) {
+            const chatContent = document.getElementById('chatContent');
+            const msgClass = sender === "Shipper" ? "shipper" : "customer";
+            chatContent.innerHTML += `<div class="msg-line ${msgClass}"><b>${sender}:</b> ${message}</div>`;
+            chatContent.scrollTop = chatContent.scrollHeight;
+        });
+
+        // Hàm lấy dữ liệu chat cũ được lưu trong Database lên giao diện
+        async function loadOldMessages(orderId) {
+            const chatContent = document.getElementById('chatContent');
+            try {
+                const res = await fetch(`/api/Messages/order/${orderId}`);
+                if (res.ok) {
+                    const messages = await res.json();
+                    chatContent.innerHTML = messages.map(msg => {
+                        const isShipper = msg.senderId === "Shipper";
+                        const msgClass = isShipper ? "shipper" : "customer";
+                        const senderName = isShipper ? "Shipper" : "Khách hàng";
+                        return `<div class="msg-line ${msgClass}"><b>${senderName}:</b> ${msg.messageText}</div>`;
+                    }).join('');
+                    chatContent.scrollTop = chatContent.scrollHeight;
+                }
+            } catch (err) {
+                console.error("Không thể lấy lịch sử chat từ DB:", err);
+            }
+        }
+
+        async function openChatBox(orderId, customerName) {
+            currentChatOrderId = orderId.toString();
+            document.getElementById('chatTitle').innerHTML = `<i class="bi bi-chat-left-dots me-2" style="color:var(--brand)"></i> Đang chat với: <b>${customerName} (#Đơn ${orderId})</b>`;
+            document.getElementById('chatContent').innerHTML = '<div class="text-center p-2 text-muted small">Đang nạp dữ liệu cũ...</div>';
+
+            // 1. Đồng bộ lịch sử tin nhắn từ database trước
+            await loadOldMessages(orderId);
+
+            // 2. Mở cổng kết nối phòng trực tuyến
+            connection.invoke("JoinOrderGroup", currentChatOrderId).catch(err => console.error(err));
+
+            const chatModalElement = new bootstrap.Modal(document.getElementById('chatModal'));
+            chatModalElement.show();
+        }
+
+        document.getElementById('chatForm').onsubmit = async function (e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const content = input.value.trim();
+            if (!content || !currentChatOrderId) return;
+
+            try {
+                // Bắn live màn hình ngay lập tức
+                connection.invoke("SendMessage", currentChatOrderId, "Shipper", content).catch(err => console.error(err));
+
+                // Gửi dữ liệu đồng bộ lưu vào Database SQL Server qua endpoint API
+                const chatPayload = {
+                    orderId: parseInt(currentChatOrderId),
+                    senderId: "Shipper",
+                    receiverId: "Customer",
+                    messageText: content
+                };
+
+                await fetch('/api/Messages/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(chatPayload)
+                });
+
+                input.value = '';
+            } catch (err) {
+                console.error("Lỗi đồng bộ lưu DB:", err);
+            }
+        };
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'shipper-auth.html';
+        }
+
+        loadOrders();
+        setInterval(loadOrders, 60000); // 1 phút tự quét đơn mới
+    </script>
+</body>
+
+</html>

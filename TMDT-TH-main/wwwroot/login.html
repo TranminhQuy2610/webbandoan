@@ -1,0 +1,299 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập – FoodApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="dist/style.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+        }
+
+        .left-panel {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            position: relative;
+        }
+
+        @media (min-width: 992px) {
+            .left-panel { display: flex; }
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 107, 53, .2) 0%, transparent 70%);
+        }
+
+        .brand-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+
+        .brand-logo span { color: #FF6B35; }
+        .brand-tagline { color: rgba(255, 255, 255, .6); font-size: 1.05rem; text-align: center; max-width: 320px; }
+        .brand-emoji { font-size: 5rem; margin-bottom: 20px; filter: drop-shadow(0 10px 30px rgba(255, 107, 53, .4)); }
+
+        .right-panel {
+            width: 100%;
+            max-width: 480px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px 40px;
+        }
+
+        @media (max-width: 991px) {
+            .right-panel { max-width: 100%; }
+        }
+
+        .form-header { margin-bottom: 24px; }
+        .form-header h1 { font-size: 1.75rem; font-weight: 800; color: #1a1a2e; margin-bottom: 6px; }
+        .form-header p { color: #888; font-size: 0.9rem; }
+
+        label { font-size: 0.85rem; font-weight: 600; color: #444; margin-bottom: 6px; display: block; }
+        .input-group-icon { position: relative; margin-bottom: 18px; }
+        .input-group-icon i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 1rem; }
+        
+        .input-group-icon input {
+            width: 100%;
+            padding: 13px 14px 13px 42px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+            outline: none;
+        }
+        .input-group-icon input:focus { border-color: #FF6B35; box-shadow: 0 0 0 3px rgba(255, 107, 53, .12); }
+
+        .btn-submit {
+            width: 100%;
+            background: #FF6B35;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-submit:hover { background: #e55a24; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255, 107, 53, .35); }
+        .btn-submit:disabled { background: #ccc; transform: none; cursor: not-allowed; }
+
+        .msg-box { padding: 12px 16px; border-radius: 10px; font-size: 0.875rem; margin-bottom: 18px; display: none; }
+        .msg-box.error { background: #fef2f2; color: #dc2626; border: 1px solid #fee2e2; }
+        .msg-box.success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        .divider { display: flex; align-items: center; gap: 12px; color: #aaa; font-size: 0.8rem; margin: 24px 0; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #eee; }
+
+        /* BUTTON MXH */
+        .social-buttons { display: flex; flex-direction: column; gap: 10px; }
+        .btn-social {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid #eee;
+            background: #fff;
+        }
+        .btn-facebook { color: #1877f2; border-color: #cbdcf8; }
+        .btn-facebook:hover { background: #f0f5fe; }
+        .btn-google { color: #ea4335; border-color: #fbd6d3; }
+        .btn-google:hover { background: #fef5f4; }
+
+        .link-page { display: block; text-align: center; color: #555; font-size: 0.875rem; margin-top: 20px; }
+        .link-page a { color: #FF6B35; font-weight: 600; text-decoration: none; }
+    </style>
+</head>
+
+<body>
+    <div class="left-panel">
+        <div class="brand-emoji">🍕</div>
+        <div class="brand-logo">Food<span>App</span></div>
+        <div class="brand-tagline">Đặt đồ ăn yêu thích mỗi ngày – Nhanh, ngon, rẻ – Giao tận nơi trong 30 phút!</div>
+    </div>
+    
+    <div class="right-panel">
+        <div class="form-header">
+            <h1>Chào mừng trở lại! 👋</h1>
+            <p>Đăng nhập để tiếp tục đặt đồ ăn yêu thích</p>
+        </div>
+
+        <div id="msg-box" class="msg-box"></div>
+
+        <form id="loginForm">
+            <label for="username">Tên đăng nhập / Số điện thoại</label>
+            <div class="input-group-icon">
+                <i class="bi bi-person"></i>
+                <input type="text" id="username" placeholder="Nhập tên đăng nhập hoặc số ĐT tài xế..." required autocomplete="username">
+            </div>
+            <label for="password">Mật khẩu</label>
+            <div class="input-group-icon">
+                <i class="bi bi-lock"></i>
+                <input type="password" id="password" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-submit" id="loginBtn">
+                <i class="bi bi-box-arrow-in-right"></i> Đăng Nhập
+            </button>
+        </form>
+
+        <div class="divider">Hoặc đăng nhập bằng</div>
+
+        <div class="social-buttons">
+            <button class="btn-social btn-facebook" onclick="loginWithFacebook(event)">
+                <i class="bi bi-facebook" style="font-size: 1.15rem"></i> Tiếp tục bằng Facebook
+            </button>
+            <button class="btn-social btn-google" onclick="loginWithGoogle(event)">
+                <i class="bi bi-google" style="font-size: 1.15rem"></i> Tiếp tục bằng Google
+            </button>
+        </div>
+
+        <p class="link-page">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
+        <p class="link-page"><a href="index.html">← Quay lại trang chủ</a></p>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="dist/common.min.js"></script>
+    
+    <script>
+        function showMsg(text, type) {
+            const box = document.getElementById('msg-box');
+            box.textContent = text;
+            box.className = `msg-box ${type}`;
+            box.style.display = 'block';
+        }
+
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showMsg('Vui lòng nhập đầy đủ thông tin!', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Đang xác thực hệ thống...';
+
+            try {
+                // BƯỚC 1: THỬ ĐĂNG NHẬP THEO LUỒNG KHÁCH HÀNG / ADMIN TRƯỚC
+                let res = await fetch('/api/Users/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                let isShipper = false;
+                let data = null;
+
+                if (res.ok) {
+                    data = await res.json();
+                } else if (res.status === 401) {
+                    // BƯỚC 2: TỰ ĐỘNG THỬ ĐĂNG NHẬP QUA BẢNG SHIPPER
+                    const shipperRes = await fetch('/api/Shippers/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        // ĐÃ SỬA: Chuyển từ khóa thành 'phone' để khớp với ShipperLoginDto ở C# Backend
+                        body: JSON.stringify({ phone: username, password: password }) 
+                    });
+
+                    if (shipperRes.ok) {
+                        data = await shipperRes.json();
+                        isShipper = true;
+                    }
+                }
+
+                // BƯỚC 3: XỬ LÝ LƯU SESSION VÀ ĐIỀU HƯỚNG
+                if (data && (res.ok || isShipper)) {
+                    // Đọc ID và tên linh hoạt (đáp ứng cả shipperId chữ thường từ C# trả về)
+                    const finalId = data.userID || data.userId || data.shipperId || data.shipperID;
+                    const finalName = data.username || data.fullName || data.phone;
+                    const finalRole = isShipper ? 'Shipper' : (data.role || (finalName === 'Admin' ? 'Admin' : 'Customer'));
+
+                    localStorage.setItem('userId', finalId);
+                    localStorage.setItem('username', finalName);
+                    localStorage.setItem('userRole', finalRole);
+
+                    showMsg(`🎉 Đăng nhập thành công với vai trò ${finalRole}!`, 'success');
+                    
+                    setTimeout(() => {
+                        if (finalRole === 'Admin') {
+                            window.location.href = 'admin.html';
+                        } else if (finalRole === 'Shipper') {
+                            window.location.href = 'shipper.html'; // Điều hướng trực tiếp đến dashboard tài xế
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    }, 800);
+                } else {
+                    showMsg('Tài khoản hoặc mật khẩu không chính xác trên hệ thống!', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Đăng Nhập';
+                }
+            } catch (err) {
+                showMsg('Lỗi kết nối server xác thực. Vui lòng thử lại!', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Đăng Nhập';
+            }
+        };
+        function loginWithFacebook(e) {
+            e.preventDefault();
+            showMsg('🔗 Đang chuyển hướng sang xác thực Facebook...', 'info');
+            // Gọi hàm SDK hoặc chuyển luồng về API Facebook OAuth của bạn ở đây
+            setTimeout(() => { window.location.href = 'register.html'; }, 1000); 
+        }
+
+        function loginWithGoogle(e) {
+            e.preventDefault();
+            showMsg('🔗 Đang chuyển hướng sang xác thực Google...', 'info');
+            // Gọi luồng Firebase / Google OAuth ở đây
+            setTimeout(() => { window.location.href = 'register.html'; }, 1000);
+        }
+    </script>
+</body>
+
+</html>

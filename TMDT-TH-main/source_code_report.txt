@@ -1,0 +1,145 @@
+# Source Code Analysis Report: webbandoan
+Ngày cập nhật: 2026-03-06
+
+---
+
+## 1. Tổng quan dự án (Overview)
+
+Dự án là một ứng dụng Web API được xây dựng bằng ASP.NET Core 8.0, kết hợp Entity Framework Core và SQL Server, phục vụ quản lý hệ thống đặt đồ ăn trực tuyến.
+Cơ sở dữ liệu: SQL Server, tên instance máy chủ: DESKTOP-0PI1Q6Q, tên database: FoodOrderDB.
+
+---
+
+## 2. Cấu trúc thư mục dự án
+
+webbandoan/
+├── Controllers/
+│   ├── FoodsController.cs       — CRUD món ăn
+│   ├── UsersController.cs       — Đăng ký / Đăng nhập / Cập nhật profile
+│   ├── OrdersController.cs      — Checkout, quản lý đơn hàng, shipper
+│   ├── ReviewsController.cs     — Gửi và lấy đánh giá
+│   └── WeatherForecastController.cs
+├── Models/
+│   ├── AppDbContext.cs
+│   ├── Food.cs / Category.cs
+│   ├── Order.cs / OrderItem.cs
+│   ├── User.cs / Review.cs
+├── Repositories/                ← [Giai đoạn 1 - ĐÃ HOÀN THÀNH]
+│   ├── IRepository.cs           — Generic interface (CRUD + SaveChanges)
+│   ├── Repository.cs            — Generic implementation dùng DbContext
+│   ├── IFoodRepository.cs       — Interface thêm GetByCategory, GetWithReviews
+│   ├── FoodRepository.cs
+│   ├── IOrderRepository.cs      — Interface thêm GetByUser, GetPending, GetAll
+│   ├── OrderRepository.cs
+│   ├── IUserRepository.cs       — Interface thêm Authenticate, UsernameExists
+│   ├── UserRepository.cs
+│   ├── IReviewRepository.cs     — Interface thêm GetByFood, GetByUser
+│   └── ReviewRepository.cs
+├── Patterns/
+│   ├── LoggerSingleton.cs       — Singleton: ghi log toàn cục
+│   ├── PaymentFactory.cs        — Factory: tạo phương thức thanh toán
+│   └── PricingStrategy.cs       — Strategy: tính giá (Holiday 20%, Student 10%)
+├── Services/
+│   ├── IPayment.cs
+│   └── PaymentMethods.cs
+├── DTOs/
+│   └── (Data Transfer Objects)
+├── Program.cs                   — Điểm khởi động, DI registration
+├── appsettings.json             — Chuỗi kết nối SQL Server
+└── webbandoan.csproj
+
+---
+
+## 3. Design Patterns đã triển khai
+
+| # | Pattern | File | Chức năng |
+|---|---------|------|-----------|
+| 1 | **Singleton** | Patterns/LoggerSingleton.cs | Ghi log hệ thống, chỉ 1 instance toàn app |
+| 2 | **Factory Method** | Patterns/PaymentFactory.cs | Tạo đối tượng thanh toán (Bank/Momo/COD) |
+| 3 | **Strategy** | Patterns/PricingStrategy.cs | Tính giá linh hoạt (Holiday/Student/Default) |
+| 4 | **Repository** | Repositories/*.cs | Tách lớp Data Access khỏi Controller |
+
+---
+
+## 4. Luồng xử lý chính (Checkout Flow)
+
+1. Client gửi POST /api/orders/checkout với: userId, foodIds, quantities, prices, paymentMethod, discountType, thông tin người nhận
+2. OrdersController.Checkout() kiểm tra đầu vào
+3. PaymentFactory tạo đối tượng thanh toán → trả về thông báo (paymentMessage)
+4. PricingStrategy áp dụng chiến lược giảm giá lên subtotal → TotalAmount
+5. Tạo Order + OrderItems, gọi IOrderRepository.AddAsync(), SaveChangesAsync()
+6. LoggerSingleton ghi log đơn hàng
+7. Trả về JSON: { orderId, total, discountApplied, receiver, message }
+
+---
+
+## 5. Dependency Injection (Program.cs)
+
+builder.Services.AddDbContext<AppDbContext>(...)     // Kết nối SQL Server
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>))
+builder.Services.AddScoped<IFoodRepository, FoodRepository>()
+builder.Services.AddScoped<IOrderRepository, OrderRepository>()
+builder.Services.AddScoped<IUserRepository, UserRepository>()
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>()
+
+---
+
+## 6. Hướng dẫn chạy code thủ công
+
+### Yêu cầu
+- .NET SDK 8.0 (kiểm tra: dotnet --version)
+- SQL Server đang chạy trên máy, tên instance: DESKTOP-0PI1Q6Q
+- Database FoodOrderDB đã được tạo (hoặc EF Migrations sẽ tạo)
+
+### Bước 1: Mở Terminal / PowerShell
+Mở PowerShell hoặc Command Prompt.
+
+### Bước 2: Điều hướng đến đúng thư mục chứa file .csproj
+Chú ý: Phải vào đúng thư mục thứ 3 (có 3 chữ webbandoan):
+
+  cd "D:\baitap\mẫu thiết kế phần mềm lý thuyết\webbandoan\webbandoan\webbandoan"
+
+### Bước 3: Build để kiểm tra lỗi biên dịch
+  dotnet build
+
+Kết quả mong đợi: "Build succeeded" (có thể có warnings nhưng không có errors)
+
+### Bước 4: Chạy ứng dụng
+  dotnet run
+
+Kết quả mong đợi: Server lắng nghe tại:
+  http://localhost:5070  (hoặc https://localhost:7267)
+
+### Bước 5: Mở Swagger UI để test API
+Mở trình duyệt vào:
+  https://localhost:7267/swagger
+
+Tại đây bạn có thể gọi thử tất cả các endpoint API.
+
+### Bước 6: Dừng server
+Nhấn Ctrl + C trong cửa sổ Terminal để tắt server.
+
+---
+
+## 7. Các API Endpoint chính
+
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| GET | /api/foods | Lấy danh sách tất cả món ăn |
+| GET | /api/foods/{id} | Lấy chi tiết 1 món ăn |
+| POST | /api/foods | Thêm món ăn mới |
+| PUT | /api/foods/{id} | Cập nhật món ăn |
+| DELETE | /api/foods/{id} | Xóa món ăn |
+| POST | /api/users | Đăng ký tài khoản |
+| POST | /api/users/login | Đăng nhập |
+| GET | /api/users/{id} | Xem thông tin cá nhân |
+| PUT | /api/users/{id} | Cập nhật thông tin cá nhân |
+| POST | /api/orders/checkout | Đặt hàng (tích hợp giảm giá + thanh toán) |
+| GET | /api/orders | Lấy danh sách đơn của user |
+| GET | /api/orders/all-orders | Lấy tất cả đơn hàng (admin) |
+| PUT | /api/orders/update-status/{id} | Cập nhật trạng thái đơn hàng |
+| PUT | /api/orders/cancel/{id} | Hủy đơn hàng |
+| GET | /api/orders/shipper-pending | Lấy danh sách đơn chờ giao (shipper) |
+| POST | /api/orders/shipper-update/{id} | Shipper cập nhật trạng thái |
+| GET | /api/reviews/food/{foodId} | Lấy đánh giá theo món ăn |
+| POST | /api/reviews | Gửi đánh giá mới |

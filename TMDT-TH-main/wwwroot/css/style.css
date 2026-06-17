@@ -1,0 +1,1404 @@
+:root {
+    /* Hệ màu Cyber-Food hiện đại, rực rỡ hơn */
+    --brand: #FF6B35;
+    --brand-dark: #e55a24;
+    --brand-light: #fff3ee;
+    --brand-gradient: linear-gradient(135deg, #FF6B35 0%, #FF8E53 100%);
+    --dark: #0f0f1a; /* Tối sâu hơn để tạo độ tương phản */
+    --card-radius: 20px; /* Bo góc rộng hơn nhìn rất Trendy */
+    --shadow-sm: 0 4px 12px rgba(255, 107, 53, 0.05);
+    --shadow-md: 0 12px 32px rgba(15, 15, 26, 0.08);
+    --shadow-lg: 0 24px 48px rgba(255, 107, 53, 0.15);
+    --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); /* Hiệu ứng mượt dạng Apple */
+}
+
+/* Khởi tạo hiệu ứng cuộn mượt cho toàn trang */
+html {
+    scroll-behavior: smooth;
+}
+
+* { 
+    box-sizing: border-box; 
+    transition: var(--transition); /* Tự động áp dụng hiệu ứng mượt cho mọi thay đổi */
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f8fafc; /* Màu nền xám kiến trúc sang trọng */
+    color: var(--dark);
+    overflow-x: hidden;
+}
+
+/* ==========================================================================
+   NAVBAR: Phong cách Kính mờ (Glassmorphism) cao cấp
+   ========================================================================== */
+.navbar-custom, .top-nav, .nav-top {
+    background: rgba(15, 15, 26, 0.85) !important;
+    backdrop-filter: blur(12px); /* Làm mờ hậu cảnh phía sau */
+    -webkit-backdrop-filter: blur(12px);
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar-brand-logo, .brand { 
+    color: #fff; 
+    font-weight: 800; 
+    font-size: 1.4rem;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.navbar-brand-logo i {
+    animation: pulseFlame 2s infinite alternate; /* Hiệu ứng ngọn lửa nhấp nháy sinh động */
+}
+.navbar-brand-logo span, .brand span { 
+    color: var(--brand);
+    background: var(--brand-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ==========================================================================
+   BUTTONS: Đổ bóng phát sáng (Glow Effect) và Đổi màu Gradient
+   ========================================================================== */
+.nav-btn { 
+    border-radius: 12px; 
+    font-weight: 600; 
+    font-size: .875rem; 
+    padding: 10px 20px;
+    border: none;
+}
+
+.nav-btn-cart { 
+    background: var(--brand-gradient); 
+    color: #fff; 
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.nav-btn-cart:hover { 
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+}
+
+.nav-btn-cart:active {
+    transform: translateY(-1px);
+}
+
+/* Nút thêm vào giỏ hàng hoành tráng */
+.btn-add-cart, .btn-add-cart-detail, .btn-checkout, .btn-submit { 
+    background: var(--brand-gradient); 
+    color: #fff; 
+    border: none;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 12px 24px;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.2);
+}
+
+.btn-add-cart:hover {
+    box-shadow: var(--shadow-lg);
+    filter: brightness(1.1);
+    transform: scale(1.02);
+}
+
+/* ==========================================================================
+   FOOD CARD: Thiết kế 3D nổi mượt mà, ảnh Zoom cực đỉnh
+   ========================================================================== */
+.food-card {
+    background: #ffffff;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(15, 15, 26, 0.03);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none !important;
+    color: inherit !important;
+}
+
+/* Hiệu ứng bay lên và đổ bóng sâu khi di chuột */
+.food-card:hover { 
+    transform: translateY(-12px) scale(1.01); 
+    box-shadow: 0 30px 60px rgba(15, 15, 26, 0.12);
+}
+
+.food-img-wrap { 
+    height: 220px; 
+    overflow: hidden; 
+    position: relative;
+    border-radius: var(--card-radius) var(--card-radius) 0 0;
+}
+
+/* Hiệu ứng zoom nhẹ hình ảnh phóng khoáng */
+.food-card:hover .food-img-wrap img {
+    transform: scale(1.08);
+}
+
+.food-img-wrap img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; 
+    display: block;
+}
+
+/* Tinh chỉnh phần chữ bên trong card */
+.food-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.food-name { 
+    font-weight: 700; 
+    font-size: 1.15rem;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    color: var(--dark);
+}
+
+.food-desc {
+    font-size: 0.875rem;
+    color: #64748b;
+    margin-bottom: 16px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.5;
+}
+
+.food-price {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--brand);
+}
+
+/* ==========================================================================
+   CHIPS (DANH MỤC): Thiết kế "Viên Thuốc" Neumorphism mượt mà
+   ========================================================================== */
+.chip { 
+    padding: 10px 24px; 
+    border-radius: 50px; 
+    border: 1px solid #e2e8f0; 
+    background: #ffffff; 
+    font-size: .875rem; 
+    font-weight: 600; 
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.chip:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    transform: translateY(-2px);
+}
+
+.chip.active { 
+    background: var(--brand-gradient); 
+    color: #fff !important; 
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(255, 107, 53, 0.25);
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION: Hiện đại, bo góc mượt, đổ bóng Neon sắc nét
+   ========================================================================== */
+.toast-container { 
+    position: fixed; 
+    bottom: 32px; 
+    right: 32px; 
+    z-index: 9999; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 12px; 
+}
+
+.toast-msg { 
+    background: #ffffff; 
+    color: var(--dark); 
+    padding: 16px 24px; 
+    border-radius: 16px; 
+    font-size: .9rem; 
+    font-weight: 600; 
+    min-width: 320px; 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    box-shadow: 0 20px 40px rgba(15, 15, 26, 0.15);
+    border: 1px solid rgba(15, 15, 26, 0.05);
+    animation: slideInToast 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Tạo đường line màu thanh lịch cho từng loại thông báo */
+.toast-msg.success { border-left: 6px solid #10b981; }
+.toast-msg.error { border-left: 6px solid #ef4444; }
+.toast-msg.info { border-left: 6px solid #3b82f6; }
+
+/* ==========================================================================
+   ANIMATIONS (HIỆU ỨNG ĐỘNG)
+   ========================================================================== */
+@keyframes pulseFlame {
+    0% { filter: drop-shadow(0 0 2px var(--brand)); transform: scale(1); }
+    100% { filter: drop-shadow(0 0 8px #FF8E53); transform: scale(1.1); }
+}
+
+@keyframes slideInToast {
+    from { transform: translateX(100%) translateY(20px); opacity: 0; }
+    to { transform: translateX(0) translateY(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   RESPONSIVE HELPERS
+   ========================================================================== */
+@media (max-width: 768px) {
+    .hero { padding: 60px 0 40px; text-align: center; }
+    .food-img-wrap { height: 180px; }
+    .toast-container { bottom: 16px; right: 16px; left: 16px; }
+    .toast-msg { min-width: auto; }
+}
+/* ==========================================================================
+   LAYOUT CHO TRANG INDEX (Đã tối ưu chuẩn UI/UX)
+   ========================================================================== */
+
+/* Hero Section */
+.hero {
+    background: radial-gradient(circle at 80% 20%, rgba(255, 107, 53, 0.08) 0%, rgba(255,255,255,0) 50%), #ffffff;
+    padding: 100px 0 80px;
+    border-bottom: 1px solid rgba(15, 15, 26, 0.03);
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+    margin-bottom: 24px;
+    color: var(--dark);
+}
+
+.hero-title span {
+    background: var(--brand-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-sub {
+    font-size: 1.15rem;
+    color: #475569;
+    line-height: 1.6;
+    margin-bottom: 40px;
+    max-width: 580px;
+}
+
+/* Nút Xem thực đơn tinh tế */
+.hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--dark);
+    color: #ffffff !important;
+    text-decoration: none !important;
+    padding: 14px 32px;
+    border-radius: 14px;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(15, 15, 26, 0.15);
+}
+
+.hero-cta:hover {
+    transform: translateY(-3px);
+    background: var(--brand);
+    box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+}
+
+/* Khu vực hiển thị thông số (Stats) hàng ngang */
+.hero-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 60px;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 32px;
+}
+
+.hero-stat-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--dark);
+    line-height: 1;
+    margin-bottom: 6px;
+    background: var(--brand-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-stat-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+/* Search & Filter Section */
+.search-section {
+    background: #ffffff;
+    padding: 24px 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 18px;
+    color: #94a3b8;
+    font-size: 1.1rem;
+    z-index: 10;
+}
+
+.search-box .form-control {
+    padding: 14px 16px 14px 48px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.search-box .form-control:focus {
+    background: #ffffff;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.15);
+}
+
+/* Hàng chứa các viên thuốc danh mục (Category Chips) */
+.category-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+@media (min-width: 768px) {
+    .category-chips {
+        justify-content: flex-end;
+    }
+}
+
+/* Tiêu đề mục thực đơn */
+.section-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+}
+
+.section-sub {
+    color: #64748b;
+    font-size: 1rem;
+    margin-bottom: 40px;
+}
+
+/* Skeleton Loading cho chuyên nghiệp */
+.skeleton {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: loadingSkeleton 1.5s infinite;
+}
+
+@keyframes loadingSkeleton {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Footer sang xịn mịn */
+footer {
+    background: var(--dark);
+    color: #94a3b8;
+    text-align: center;
+    padding: 32px 0;
+    font-size: 0.9rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    margin-top: 80px;
+}
+footer strong {
+    color: #ffffff;
+}
+/* Cấu hình khung chứa ảnh Banner */
+.hero-image-container {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 400px;
+    border-radius: 30px; /* Bo góc cực mạnh thời thượng */
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(255, 107, 53, 0.25); /* Đổ bóng màu cam nhẹ cuốn hút */
+    transform: rotate(2deg); /* Xoay nghiêng nhẹ 2 độ tạo chất nghệ thuật */
+    transition: transform 0.5s ease;
+}
+
+/* Hiệu ứng khi di chuột vào ảnh Banner */
+.hero-image-container:hover {
+    transform: rotate(0deg) scale(1.03); /* Trở về thẳng đứng và phóng to nhẹ */
+}
+
+.hero-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Đảm bảo ảnh không bị bóp méo */
+}
+/* ==========================================================================
+   TỐI ƯU UX HERO: ĐÈN NỀN NEON & HIỆU ỨNG LƠ LỬNG
+   ========================================================================== */
+
+.hero {
+    position: relative;
+    overflow: hidden; /* Giữ các đèn phát sáng không bị tràn ra ngoài */
+    background: #fdfdfd; 
+}
+
+/* Đèn mờ Neon chạy ngầm phía sau (Giải quyết triệt để lỗi "trắng quá") */
+.hero-glow-1 {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: rgba(255, 107, 53, 0.06);
+    filter: blur(80px);
+    border-radius: 50%;
+    top: -10%;
+    left: -10%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.hero-glow-2 {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: rgba(255, 142, 83, 0.08);
+    filter: blur(100px);
+    border-radius: 50%;
+    bottom: -10%;
+    right: -5%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.hero .container {
+    position: relative;
+    z-index: 2; /* Đẩy nội dung lên trên đèn nền */
+}
+
+/* Định dạng lại các thẻ lơ lửng (Floating Badges) phong cách kính mờ */
+.floating-badge {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    padding: 12px 18px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 15px 35px rgba(15, 15, 26, 0.08);
+    z-index: 10;
+}
+
+.badge-icon {
+    font-size: 1.5rem;
+    background: #fff3ee;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.badge-title {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--dark);
+}
+
+.badge-desc {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* Vị trí và Hiệu ứng chuyển động mượt mà (Floating Animation) */
+.badge-1 {
+    top: 15%;
+    left: -5%;
+    animation: floatAnimation 4s ease-in-out infinite;
+}
+
+.badge-2 {
+    bottom: 12%;
+    right: -2%;
+    animation: floatAnimation 4s ease-in-out infinite delayed;
+    animation-delay: 2s; /* Lệch nhịp với badge 1 để nhìn tự nhiên hơn */
+}
+
+/* Tối ưu hiệu ứng hover cho nút Xem thực đơn */
+.hero-cta i {
+    transition: transform 0.3s ease;
+}
+.hero-cta:hover i {
+    transform: translateY(4px); /* Mũi tên tự động nhún xuống kích thích hành động */
+}
+
+/* ==========================================================================
+   ANIMATION KEYFRAMES
+   ========================================================================== */
+@keyframes floatAnimation {
+    0% {
+        transform: translateY(0px) rotate(0deg);
+        box-shadow: 0 15px 35px rgba(15, 15, 26, 0.08);
+    }
+    50% {
+        transform: translateY(-15px) rotate(1deg); /* Bay lên 15px và nghiêng nhẹ */
+        box-shadow: 0 25px 45px rgba(255, 107, 53, 0.12); /* Đổ bóng sâu hơn khi bay cao */
+    }
+    100% {
+        transform: translateY(0px) rotate(0deg);
+        box-shadow: 0 15px 35px rgba(15, 15, 26, 0.08);
+    }
+}
+/* ==========================================================================
+   TẠO CHIỀU SÂU NỀN: XỬ LÝ LỖI TRẮNG QUÁ NHẠT
+   ========================================================================== */
+
+/* Màu nền tổng thể cho phân vùng thực đơn - màu xám sang trọng mịn màng */
+.bg-menu-section {
+    background-color: #f1f5f9; /* Màu Slate-100 siêu mịn, tạo tương phản với Card trắng */
+    position: relative;
+    border-top: 1px solid rgba(15, 15, 26, 0.03);
+    border-bottom: 1px solid rgba(15, 15, 26, 0.03);
+}
+
+/* Đảm bảo các Card món ăn giữ màu trắng tinh khôi để "nổi" hẳn lên trên nền xám */
+.bg-menu-section .food-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    /* Nâng cấp bóng đổ cho mượt hơn trên nền xám */
+    box-shadow: 0 10px 30px rgba(15, 15, 26, 0.04); 
+}
+
+/* Hiệu ứng nhấc khối 3D cực mạnh khi Hover trên nền xám mới */
+.bg-menu-section .food-card:hover {
+    transform: translateY(-12px) scale(1.01);
+    box-shadow: 0 30px 60px rgba(255, 107, 53, 0.12); /* Đổ bóng có ánh cam nhẹ rực rỡ */
+}
+
+/* Tinh chỉnh lại khu vực tìm kiếm Search Section cho tiệp màu trung gian */
+.search-section {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Đổi màu chữ mô tả phụ sang màu xám đậm hơn một chút để dễ đọc trên nền mới */
+.section-sub {
+    color: #475569;
+    font-weight: 500;
+}
+/* ==========================================================================
+   SMART SEARCH DROPDOWN
+   ========================================================================== */
+.search-dropdown {
+    position: absolute;
+    top: 105%;
+    left: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 15px 30px rgba(15, 15, 26, 0.1);
+    z-index: 999;
+    padding: 16px;
+}
+
+.search-dropdown-section {
+    margin-bottom: 14px;
+}
+.search-dropdown-section:last-child {
+    margin-bottom: 0;
+}
+
+.search-dropdown-section .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.search-dropdown-section .section-header button {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.search-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Các hàng kết quả hiển thị */
+.search-suggest-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--dark);
+}
+
+.search-suggest-item:hover {
+    background: #fff3ee;
+    color: var(--brand);
+}
+
+.search-suggest-item .item-meta {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 50px;
+}
+
+.search-suggest-item .btn-delete-history {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+}
+.search-suggest-item .btn-delete-history:hover {
+    color: #ef4444;
+}
+/* ==========================================================================
+   PRODUCT DETAIL PAGE: THIẾT KẾ HOÀNH TRÁNG & CAO CẤP
+   ========================================================================== */
+
+/* Khung bọc khu vực chi tiết (Detail Card) */
+.detail-section {
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(15, 15, 26, 0.05);
+    border: 1px solid rgba(15, 15, 26, 0.02);
+    margin-bottom: 30px;
+}
+
+/* Ảnh sản phẩm sắc nét, bo mượt */
+.detail-img {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    display: block;
+    border-bottom: 1px solid #f1f5f9;
+    transition: transform 0.5s ease;
+}
+.detail-img:hover {
+    transform: scale(1.02); /* Phóng to nhẹ khi di chuột xem chi tiết ảnh */
+}
+
+/* Phần nội dung chữ bên trong trang chi tiết */
+.detail-body {
+    padding: 32px;
+}
+
+.detail-name {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+    line-height: 1.3;
+}
+
+/* Định dạng số tiền siêu lớn rực rỡ */
+.detail-price {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--brand);
+    letter-spacing: -0.5px;
+    margin: 16px 0;
+    background: var(--brand-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.detail-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--dark);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+/* Thiết kế nhãn thành phần (Ingredient Tags) kiểu "viên thuốc" */
+.ingredients-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.ingredient-tag {
+    background: #fff3ee;
+    color: var(--brand-dark);
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 6px 14px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 107, 53, 0.15);
+}
+
+/* Bộ tăng giảm số lượng phần ăn (Qty Selector) chuẩn UX */
+.qty-selector {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 14px;
+    width: max-content;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.qty-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    transition: all 0.2s;
+}
+.qty-btn:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: #fff3ee;
+}
+
+.qty-num {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--dark);
+    min-width: 24px;
+    text-align: center;
+}
+
+/* Nút thêm vào giỏ hàng lớn và Đặt hàng ngay rộng 100% */
+.btn-add-cart-detail {
+    width: 100%;
+    background: var(--brand-gradient);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 25px rgba(255, 107, 53, 0.25);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.btn-add-cart-detail:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px rgba(255, 107, 53, 0.35);
+    filter: brightness(1.05);
+}
+.btn-add-cart-detail:disabled {
+    background: #cbd5e1;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   REVIEW & COMMENTS REGION (KHU VỰC BÌNH LUẬN)
+   ========================================================================== */
+
+/* Khung điền thông tin đánh giá */
+.review-form-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 10px 30px rgba(15, 15, 26, 0.04);
+    border: 1px solid #f1f5f9;
+    margin-bottom: 24px;
+}
+
+.review-form-card .form-control, .review-form-card .form-select {
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    font-size: 0.9rem;
+    background: #f8fafc;
+}
+.review-form-card .form-control:focus, .review-form-card .form-select:focus {
+    background: #ffffff;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.12);
+}
+
+/* Khung danh sách các bình luận cũ */
+.review-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 10px 30px rgba(15, 15, 26, 0.04);
+    border: 1px solid #f1f5f9;
+}
+
+/* Từng dòng bình luận của khách */
+.review-item {
+    padding: 18px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+.review-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.reviewer {
+    font-weight: 700;
+    color: var(--dark);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+}
+
+.review-stars {
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+.review-content {
+    font-size: 0.9rem;
+    color: #475569;
+    margin-top: 8px;
+    margin-bottom: 6px;
+    line-height: 1.5;
+}
+
+.review-date {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+/* Cấu hình lại nút Breadcrumb cho thanh lịch */
+.breadcrumb-item a {
+    text-decoration: none !important;
+    font-weight: 600;
+}
+.breadcrumb-item.active {
+    color: #64748b;
+    font-weight: 500;
+}
+/* ==========================================================================
+   CART & CHECKOUT PAGE: PHONG CÁCH KHỐI NỔI HIỆN ĐẠI
+   ========================================================================== */
+
+/* Tiêu đề trang giỏ hàng */
+.page-header {
+    background: linear-gradient(135deg, var(--dark) 0%, #1e1e30 100%);
+    color: #ffffff;
+    padding: 40px 0;
+    margin-bottom: 32px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.page-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin: 0;
+}
+
+/* Khung bọc danh sách món ăn bên trái (Canvas trắng nổi trên nền xám) */
+.card-custom {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid rgba(15, 15, 26, 0.03);
+    box-shadow: 0 10px 30px rgba(15, 15, 26, 0.03);
+    padding: 24px;
+}
+
+/* Từng hàng món ăn trong giỏ hàng (Cart Item Row) */
+.cart-item-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+.cart-item-row:last-child {
+    border-bottom: none;
+}
+
+.cart-item-img {
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+}
+
+.cart-item-info {
+    flex-grow: 1;
+}
+
+.cart-item-name {
+    font-weight: 700;
+    color: var(--dark);
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+}
+
+.cart-item-price {
+    font-size: 0.85rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.cart-item-total {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--dark);
+    min-width: 100px;
+    text-align: right;
+}
+
+/* Nút xóa món ăn (Thùng rác) */
+.btn-remove {
+    background: #fef2f2;
+    border: none;
+    color: #ef4444;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.btn-remove:hover {
+    background: #ef4444;
+    color: #ffffff;
+    transform: scale(1.05);
+}
+
+/* Khung bảng tính tiền & Điền thông tin bên phải (Checkout Card) */
+.checkout-card {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid rgba(15, 15, 26, 0.03);
+    box-shadow: 0 15px 35px rgba(15, 15, 26, 0.06);
+    padding: 24px;
+    position: sticky;
+    top: 90px; /* Ghim chặt khối thanh toán khi cuộn chuột */
+}
+
+.checkout-card .card-head {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+}
+
+/* Ô điền thông tin người nhận cao cấp */
+.form-group-custom {
+    margin-bottom: 16px;
+}
+.form-group-custom label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+}
+.input-custom {
+    width: 100%;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    outline: none;
+    transition: var(--transition);
+}
+.input-custom:focus {
+    background: #ffffff;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.12);
+}
+
+/* Tùy chọn phương thức thanh toán (Radio Options) */
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    border: 1px solid #e2e8f0;
+    transition: var(--transition);
+}
+.payment-option:hover {
+    border-color: var(--brand);
+    background: #fff3ee;
+}
+.payment-option input[type="radio"]:checked + .payment-option-label {
+    font-weight: 700;
+    color: var(--brand-dark);
+}
+
+/* Phân vùng Mã giảm giá (Discount Sections) */
+.discount-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.discount-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--dark);
+}
+.discount-check {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand); /* Đổi màu checkbox thành màu cam thương hiệu */
+}
+
+/* Các hàng hiển thị chi tiết giá tiền */
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #64748b;
+}
+.price-row.total {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--dark);
+}
+.price-val {
+    color: var(--brand);
+    font-size: 1.4rem;
+}
+.discount-val {
+    color: #ef4444 !important;
+    font-weight: 600;
+}
+
+/* Nút xác nhận đặt hàng hoành tráng */
+.btn-checkout {
+    width: 100%;
+    background: var(--brand-gradient);
+    color: #ffffff;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    box-shadow: 0 8px 20px rgba(255, 107, 53, 0.2);
+    cursor: pointer;
+}
+.btn-checkout:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(255, 107, 53, 0.35);
+    filter: brightness(1.05);
+}
+.btn-checkout:disabled {
+    background: #cbd5e1;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.btn-secondary-link {
+    display: block;
+    text-align: center;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-top: 14px;
+}
+.btn-secondary-link:hover {
+    color: var(--brand);
+}
+
+/* Trạng thái giỏ hàng trống (Empty State) */
+.empty-cart {
+    text-align: center;
+    padding: 60px 20px;
+}
+.empty-cart .icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   POP-UP MODAL QUÉT MÃ QR THANH TOÁN (VIETQR)
+   ========================================================================== */
+.qr-modal-inner {
+    background: #ffffff;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 400px;
+    padding: 32px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+    text-align: center;
+    animation: zoomInModal 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.qr-modal-head {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 16px;
+}
+
+@keyframes zoomInModal {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Tối ưu hiển thị responsive hàng trên điện thoại */
+@media (max-width: 576px) {
+    .cart-item-row {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+    .cart-item-total {
+        text-align: center;
+        min-width: auto;
+    }
+}
+/* ==========================================================================
+   HISTORY PAGE: LỊCH SỬ ĐƠN HÀNG GLASSMORPHISM CAO CẤP
+   ========================================================================== */
+
+/* Nền tổng thể đồng bộ Canvas */
+body {
+    background-color: #f1f5f9 !important; /* Xám xi măng sang trọng */
+}
+
+/* Khối thẻ đơn hàng (Order Cards) phong cách Apple tinh tế */
+.order-card {
+    background: #ffffff;
+    border-radius: var(--card-radius);
+    border: 1px solid rgba(15, 15, 26, 0.03);
+    box-shadow: 0 10px 30px rgba(15, 15, 26, 0.03);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.order-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(15, 15, 26, 0.08);
+}
+
+/* Phần đầu của thẻ đơn hàng */
+.order-card-head {
+    padding: 20px 24px;
+    background: #fafafa;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-id {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--dark);
+    letter-spacing: -0.3px;
+}
+
+.order-date {
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+/* Thân thẻ đơn hàng */
+.order-card-body {
+    padding: 24px;
+}
+
+/* Khối thông tin giao hàng (Delivery Info) gọn gàng, trực quan */
+.delivery-info {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.delivery-info span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+.delivery-info span:last-child {
+    margin-bottom: 0;
+}
+.delivery-info span i {
+    color: var(--brand); /* Đồng bộ icon sang màu cam rực rỡ */
+}
+
+/* Danh sách món ăn đã đặt */
+.order-items {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 0.92rem;
+    font-weight: 500;
+    border-bottom: 1px dashed #e2e8f0;
+}
+.order-item:last-child {
+    border-bottom: none;
+}
+
+.order-item-name {
+    color: var(--dark);
+}
+
+.order-item-price {
+    font-weight: 700;
+    color: var(--dark);
+}
+
+/* Phần chân của thẻ đơn hàng */
+.order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 18px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.order-total {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--brand-dark);
+    letter-spacing: -0.5px;
+}
+
+/* Nút hủy đơn tinh tế, không bị thô */
+.btn-cancel {
+    background: none;
+    border: 2px solid #ef4444;
+    color: #ef4444;
+    padding: 8px 20px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-cancel:hover {
+    background: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+}
+
+/* ==========================================================================
+   HUY HIỆU TRẠNG THÁI CHUYÊN NGHIỆP (Status Badges)
+   ========================================================================== */
+.status-badge {
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.status-pending { background: #fffbeb; color: #b45309; border: 1px solid #fef3c7; }
+.status-awaiting { background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; }
+.status-confirmed { background: #ecfeff; color: #047857; border: 1px solid #ccfbf1; }
+.status-delivering { background: #f5f3ff; color: #6d28d9; border: 1px solid #ede9fe; }
+.status-completed { background: #f0fdf4; color: #15803d; border: 1px solid #dcfce7; }
+.status-cancelled { background: #fef2f2; color: #b91c1c; border: 1px solid #fee2e2; }
+.status-paid { background: #ecfdf5; color: #047857; border: 1px solid #d1fae5; }
+
+/* Trạng thái trống (Empty State) */
+.empty-state {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.empty-icon {
+    font-size: 4.5rem;
+    margin-bottom: 16px;
+    animation: pulseFlame 2s infinite alternate;
+}

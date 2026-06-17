@@ -1,0 +1,645 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Món Ăn – FoodApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --brand: #FF6B35;
+            --brand-light: #fff3ee;
+            --dark: #1a1a2e;
+            --gray-bg: #f5f5f7;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-bg);
+            color: #333;
+        }
+
+        .top-nav {
+            background: #fff;
+            padding: 14px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .top-nav .brand {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--dark);
+            text-decoration: none;
+        }
+        .top-nav .brand span { color: var(--brand); }
+
+        /* PREMIUM CORNER LAYOUT */
+        .product-detail-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #eef0f2;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            padding: 24px;
+        }
+
+        /* THIẾT KẾ KHUNG SLIDER NHIỀU HÌNH ẢNH */
+        .detail-carousel-wrap {
+            width: 100%;
+            height: 380px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            background: #f8f9fa;
+            position: relative;
+        }
+        .detail-carousel-wrap .carousel,
+        .detail-carousel-wrap .carousel-inner,
+        .detail-carousel-wrap .carousel-item {
+            width: 100%;
+            height: 100%;
+        }
+        .detail-carousel-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Tùy chỉnh nút điều hướng của slider cho đẹp hơn */
+        .carousel-control-prev-icon, .carousel-control-next-icon {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 50%;
+            background-size: 50%;
+        }
+
+        .detail-name {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .detail-price {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--brand);
+            margin: 12px 0;
+        }
+
+        /* KHỐI VOUCHER GIẢM GIÁ THIẾT KẾ KIỂU TẤM VÉ */
+        .detail-voucher-box {
+            background: var(--brand-light);
+            border: 1px dashed #ffbeb0;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 18px 0;
+        }
+        .voucher-ticket-inline {
+            background: #fff;
+            border: 1px solid #ffe0d8;
+            border-left: 5px solid var(--brand);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(255, 107, 53, 0.03);
+        }
+        .v-inline-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 0;
+        }
+        .v-inline-desc {
+            font-size: 0.72rem;
+            color: #666;
+            margin: 0;
+        }
+        .btn-save-v {
+            background: var(--brand);
+            color: white;
+            border: none;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            transition: 0.15s;
+        }
+        .btn-save-v.saved {
+            background: #ced4da;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        /* TOPPING AREA */
+        .variant-card {
+            background: #fafafa;
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid #f0f0f2;
+            margin: 20px 0;
+        }
+        .variant-group-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .variant-option-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #fff;
+            border: 1px solid #eef0f2;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .variant-option-label:hover {
+            border-color: var(--brand);
+            background: var(--brand-light);
+        }
+        .variant-option-label input[type="checkbox"] {
+            margin-right: 8px;
+            accent-color: var(--brand);
+        }
+
+        /* QUANTITY & ACTIONS */
+        .qty-selector {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            background: #fff;
+            overflow: hidden;
+        }
+        .qty-btn {
+            background: none;
+            border: none;
+            width: 38px;
+            height: 38px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #555;
+            transition: 0.15s;
+        }
+        .qty-btn:hover { background: #eee; }
+        .qty-num {
+            width: 40px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .btn-add-cart-detail {
+            background: var(--dark);
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+        }
+        .btn-add-cart-detail:hover { background: #0c0c19; }
+
+        .btn-buy-now {
+            background: var(--brand);
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+        }
+        .btn-buy-now:hover { background: #e55a24; }
+
+        /* REVIEWS DECORATION */
+        .review-form-card, .review-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #eef0f2;
+            margin-bottom: 20px;
+        }
+        .review-item {
+            border-bottom: 1px solid #f0f2f5;
+            padding: 14px 0;
+        }
+        .review-item:last-child { border-bottom: none; }
+        .reviewer { font-weight: 700; font-size: 0.88rem; color: var(--dark); }
+        .review-content { font-size: 0.85rem; color: #555; margin: 6px 0; line-height: 1.5; }
+        .review-date { font-size: 0.75rem; color: #999; }
+
+        .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    </style>
+</head>
+
+<body>
+    <nav class="top-nav">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="index.html" class="brand"><i class="bi bi-fire" style="color:var(--brand)"></i>Food<span>App</span></a>
+            <a href="cart.html" class="nav-cart-btn" style="background: var(--brand-light); color: var(--brand); font-weight: 700; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 0.85rem; position: relative;">
+                <i class="bi bi-cart3"></i> Giỏ hàng
+                <span id="cart-count" style="background: #ef4444; color: white; border-radius: 50%; padding: 1px 6px; font-size: 0.7rem; position: absolute; top: -5px; right: -5px;">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div id="detail-content">
+            <div class="text-center py-5">
+                <div class="spinner-border" style="color:var(--brand)"></div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-lg-10 mx-auto">
+                <div class="review-form-card shadow-sm">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-star me-2" style="color:#f59e0b"></i>Viết đánh giá của bạn</h5>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <label class="form-label fw-bold small text-muted">Xếp hạng món ăn</label>
+                            <select id="rating" class="form-select" style="border-radius:8px; font-size: 0.85rem; font-weight:600;">
+                                <option value="5">⭐⭐⭐⭐⭐ Tuyệt vời</option>
+                                <option value="4">⭐⭐⭐⭐ Rất tốt</option>
+                                <option value="3">⭐⭐⭐ Tốt</option>
+                                <option value="2">⭐⭐ Trung bình</option>
+                                <option value="1">⭐ Kém</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-muted">Nhận xét thực tế</label>
+                            <textarea id="comment" class="form-control" rows="3" placeholder="Chia sẻ cảm nhận về hương vị, độ nóng, tốc độ giao hàng..." style="border-radius:8px; font-size:0.88rem;"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button id="btn-review" onclick="submitReview()" class="btn btn-dark fw-bold px-4" style="border-radius:8px; font-size:0.85rem;">
+                                <i class="bi bi-send me-1"></i> Gửi đánh giá ngay
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-card shadow-sm">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-chat-dots me-2 text-primary"></i>Đánh giá từ cộng đồng khách đặt</h5>
+                    <div id="review-list">
+                        <div class="text-center text-muted py-3">Đang nạp bình luận hóa đơn...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script src="dist/common.min.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const foodIdParam = params.get('id');
+        let currentQuantity = 1;
+        let baseFoodPrice = 0; 
+
+        // LIVE PRICING CALCULATION
+        function calculateLivePrice() {
+            let extraPrice = 0;
+            const selectedToppings = document.querySelectorAll('.ingredient-topping-input:checked');
+            selectedToppings.forEach(top => {
+                extraPrice += parseFloat(top.getAttribute('data-price') || 0);
+            });
+
+            const finalTotalPrice = (baseFoodPrice + extraPrice) * currentQuantity;
+
+            const liveTotalBox = document.getElementById('live-total-box');
+            if (liveTotalBox) {
+                liveTotalBox.innerText = finalTotalPrice.toLocaleString('vi-VN') + 'đ';
+            }
+        }
+
+        function changeQty(delta) {
+            currentQuantity = Math.max(1, currentQuantity + delta);
+            document.getElementById('qty-display').innerText = currentQuantity;
+            calculateLivePrice();
+        }
+
+        function getSelectedToppings() {
+            let list = [];
+            const selectedToppings = document.querySelectorAll('.ingredient-topping-input:checked');
+            selectedToppings.forEach(top => {
+                list.push({ name: top.value, extraPrice: parseFloat(top.getAttribute('data-price') || 0) });
+            });
+            return list;
+        }
+
+        // HÀM LƯU VOUCHER VÀO PROFILE CÁ NHÂN
+        function saveVoucherToProfile(code, title, desc, btnId) {
+            let myVouchers = JSON.parse(localStorage.getItem('my_vouchers')) || [];
+            if (myVouchers.some(v => v.code === code)) {
+                showToast('Mã giảm giá này đã có sẵn trong ví của bạn!', 'info');
+                return;
+            }
+            myVouchers.push({ code, title, desc, savedDate: new Date().toISOString() });
+            localStorage.setItem('my_vouchers', JSON.stringify(myVouchers));
+
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.innerText = '✓ Đã trong ví';
+                btn.classList.add('saved');
+                btn.disabled = true;
+            }
+            showToast(`Đã lưu mã <b>${code}</b> vào mục Voucher cá nhân!`);
+        }
+        // =========================================================================
+        // 🛠️ HÀM KHỬ DẤU TIẾNG VIỆT CHUẨN ĐỒNG BỘ CHO TRANG CHI TIẾT
+        // =========================================================================
+        function removeVietnameseTones(str) {
+            if (!str) return "";
+            str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, "a");
+            str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, "e");
+            str = str.replace(/ì|í|ị|ỉ|ĩ/g, "i");
+            str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ớ|ờ|ợ|ở|ỡ/g, "o");
+            str = str.replace(/ù|á|ụ|ủ|ũ|ư|ứ|ừ|ự|ử|ữ/g, "u"); 
+            str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, "y");
+            str = str.replace(/đ/g, "d");
+            
+            str = str.replace(/À|Á|Ạ|Ả|Ã|Â|Ầ|Ấ|Ậ|Ẩ|Ẫ|Ă|Ằ|Ắ|Ặ|Ẳ|Ẵ/g, "A");
+            str = str.replace(/È|É|Ẹ|Ẻ|Ẽ|Ê|Ề|Ế|Ệ|Ể|Ễ/g, "E");
+            str = str.replace(/Ì|Í|Ị|Ỉ|Ĩ/g, "I");
+            str = str.replace(/Ò|Ó|Ọ|Ỏ|Õ|Ô|Ố|Ồ|Ộ|Ổ|Ỗ|Ơ|Ớ|Ờ|Ợ|Ở|Ỡ/g, "O");
+            str = str.replace(/Ù|Ú|Ụ|Ủ|Ũ|Ư|Ứ|Ừ|Ự|Ử|Ữ/g, "U");
+            str = str.replace(/Ỳ|Ý|Ỵ|Ỷ|Ỹ/g, "Y");
+            str = str.replace(/Đ/g, "D");
+            
+            str = str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            return str.toLowerCase();
+        }
+
+        // =========================================================================
+        // HÀM NẠP CHI TIẾT MÓN ĂN - CHỈ GIỮ VOUCHER ĐỘC QUYỀN RIÊNG BIỆT CHO MÓN ĂN
+        // =========================================================================
+        // LOADING PRODUCT DETAIL WITH DYNAMIC SLIDER IMAGES & STRICT VOUCHER LOCK
+        async function loadProductDetail() {
+            try {
+                const res = await fetch(`/api/Foods/${foodIdParam}`);
+                if (!res.ok) throw new Error('Không tìm thấy dữ liệu món ăn trên máy chủ');
+                const f = await res.json();
+                
+                const id = f.foodId || f.foodID;
+                const name = f.foodName;
+                baseFoodPrice = f.price || 0;
+                const rawImgUrl = f.imageUrl || `images/default.png`;
+                const desc = f.description || 'Món ăn thơm ngon, đậm đà hương vị truyền thống độc quyền.';
+                const ingredientsStr = f.ingredients || f.Ingredients || '';
+
+                // 1. LOGIC XỬ LÝ ĐA HÌNH ẢNH ĐỘNG
+                let imageArray = [];
+                if (rawImgUrl.includes(',')) {
+                    imageArray = rawImgUrl.split(',').map(url => url.replace(/[\r\n]+/g, '').trim()).filter(url => url.length > 0);
+                } else {
+                    imageArray = [rawImgUrl.replace(/[\r\n]+/g, '').trim()];
+                }
+
+                let carouselIndicatorsHtml = '';
+                let carouselItemsHtml = '';
+                let carouselControlsHtml = '';
+
+                imageArray.forEach((imgUrl, index) => {
+                    carouselIndicatorsHtml += `<button type="button" data-bs-target="#foodDetailCarousel" data-bs-slide-to="${index}" class="${index === 0 ? 'active' : ''}"></button>`;
+                    carouselItemsHtml += `
+                        <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                            <img src="${imgUrl}" alt="${name}" onerror="this.src='https://ui-avatars.com/api/?name=Food&background=FF6B35&color=fff'">
+                        </div>`;
+                });
+
+                if (imageArray.length > 1) {
+                    carouselControlsHtml = `
+                        <div class="carousel-indicators">${carouselIndicatorsHtml}</div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#foodDetailCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#foodDetailCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>`;
+                }
+
+                // 2. BÓC TÁCH CHUỖI INGREDIENTS THÀNH CHECKBOX TOPPING
+                let toppingsHtml = '';
+                if (ingredientsStr.trim() !== '') {
+                    toppingsHtml = ingredientsStr.split(',').map((item, index) => {
+                        let text = item.trim();
+                        let extraPrice = 0;
+                        const priceMatch = text.match(/\(\+(\d+)\)/);
+                        if (priceMatch) { extraPrice = parseInt(priceMatch[1]); text = text.replace(/\s*\(\+\d+\)/, ''); } 
+                        else { extraPrice = 5000; }
+
+                        return `
+                            <label class="variant-option-label">
+                                <span><input type="checkbox" class="ingredient-topping-input" value="${text}" data-price="${extraPrice}" onchange="calculateLivePrice()"> ${text}</span>
+                                <span class="text-success font-weight-bold">+${extraPrice.toLocaleString('vi-VN')}đ</span>
+                            </label>`;
+                    }).join('');
+                }
+
+                // -------------------------------------------------------------
+                // 🛠️ VÁ LỖI: ĐƯA ĐOẠN ĐỊNH NGHĨA MÃ VOUCHER LÊN TRƯỚC ĐỂ ĐO ĐẠC CHÍNH XÁC
+                // -------------------------------------------------------------
+                let itemVoucherCode = "MONNGON";
+                let itemVoucherTitle = `Giảm 10.000đ cho món ${name}`;
+                let itemVoucherDesc = `Ưu đãi độc quyền dành riêng cho khách hàng trải nghiệm món ${name}`;
+
+                const cleanNameLower = removeVietnameseTones(name);
+                if (cleanNameLower.includes("tra sua")) {
+                    itemVoucherCode = "MILKTEA5K"; // Đồng bộ viết HOA hoàn toàn để khớp tuyệt đối
+                    itemVoucherTitle = "Voucher Trà Sữa Tươi";
+                    itemVoucherDesc = "Giảm ngay 5.000đ khi đặt các dòng trà sữa trân châu hôm nay.";
+                } else if (cleanNameLower.includes("com")) {
+                    itemVoucherCode = "COMTRUADOI";
+                    itemVoucherTitle = "Voucher Cơm Trưa Đậm Vị";
+                    itemVoucherDesc = "Ưu đãi giảm 12.000đ phục vụ năng lượng ngày làm việc.";
+                } else if (cleanNameLower.includes("bun")) {
+                    itemVoucherCode = "BUNNGONQT";
+                    itemVoucherTitle = "Voucher Tín Đồ Món Bún";
+                    itemVoucherDesc = "Mã giảm 15% áp dụng trực tiếp cho toàn bộ menu bún.";
+                } else if (cleanNameLower.includes("pizza")) {
+                    itemVoucherCode = "PIZZAPRO";
+                    itemVoucherTitle = "Voucher Tiệc Pizza Lớn";
+                    itemVoucherDesc = "Giảm trực tiếp 30.000đ áp dụng cho hóa đơn mua bánh size L.";
+                }
+
+                // Tiến hành kiểm tra so khớp nghiêm ngặt trạng thái lưu trữ trong LocalStorage
+                const savedVouchers = JSON.parse(localStorage.getItem('my_vouchers')) || [];
+                const isVoucherSaved = savedVouchers.some(v => v.code.toUpperCase() === itemVoucherCode.toUpperCase());
+                
+                const itemVoucherBtnHtml = isVoucherSaved 
+                    ? 'disabled class="btn-save-v saved">✓ Đã trong ví' 
+                    : `class="btn-save-v" onclick="saveVoucherToProfile('${itemVoucherCode}', '${itemVoucherTitle}', '${itemVoucherDesc}', 'detail-exclusive-voucher-btn')">Lưu mã`;
+
+                // 4. ĐỔ TOÀN BỘ KHUNG GIAO DIỆN PREMIUM VÀO HTML
+                document.getElementById('detail-content').innerHTML = `
+                    <div class="product-detail-card shadow-sm">
+                        <div class="row g-4">
+                            <div class="col-md-5">
+                                <div class="detail-carousel-wrap">
+                                    <div id="foodDetailCarousel" class="carousel slide" data-bs-ride="carousel">
+                                        <div class="carousel-inner">${carouselItemsHtml}</div>
+                                        ${carouselControlsHtml}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <nav aria-label="breadcrumb">
+                                    <ol class="breadcrumb mb-2" style="font-size:.8rem">
+                                        <li class="breadcrumb-item"><a href="index.html" style="color:var(--brand); text-decoration:none;">Trang chủ</a></li>
+                                        <li class="breadcrumb-item active text-truncate" style="max-width:200px;">${name}</li>
+                                    </ol>
+                                </nav>
+                                <h1 class="detail-name">${name}</h1>
+                                <div class="d-flex align-items-center gap-3 mb-2 small text-muted"><span>⭐ 4.9 (80+ lượt đặt)</span><span>• Giao hỏa tốc 15-20 phút</span></div>
+                                <div class="detail-price">${baseFoodPrice.toLocaleString('vi-VN')}<span style="font-size:1.1rem;font-weight:600">đ</span></div>
+                                <p class="text-muted mb-3" style="font-size:.85rem; line-height:1.5;"><b>💡 Mô tả vị:</b> ${desc}</p>
+                                
+                                <div class="detail-voucher-box">
+                                    <div class="fw-bold small text-dark mb-2"><i class="bi bi-shop text-danger"></i> Voucher Độc Quyền Từ Nhà Hàng:</div>
+                                    <div class="voucher-ticket-inline">
+                                        <div>
+                                            <div class="v-inline-title" style="color: var(--brand);">Mã: ${itemVoucherCode}</div>
+                                            <div class="fw-bold text-dark" style="font-size: 0.8rem; margin: 2px 0;">${itemVoucherTitle}</div>
+                                            <div class="v-inline-desc">${itemVoucherDesc}</div>
+                                        </div>
+                                        <button id="detail-exclusive-voucher-btn" ${itemVoucherBtnHtml}</button>
+                                    </div>
+                                </div>
+
+                                <div class="variant-card">
+                                    <div class="variant-group-title"><i class="bi bi-plus-circle-fill text-success"></i> Tùy chọn Topping:</div>
+                                    ${toppingsHtml || '<p class="text-muted small mb-0">Món ăn phục vụ theo công thức chuẩn gốc.</p>'}
+                                </div>
+                                <div class="d-flex align-items-center gap-3 my-3">
+                                    <span class="fw-bold small text-muted">SỐ LƯỢNG:</span>
+                                    <div class="qty-selector">
+                                        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                                        <span class="qty-num" id="qty-display">1</span>
+                                        <button class="qty-btn" onclick="changeQty(1)">+</button>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center p-3 my-3 border rounded-3 bg-light">
+                                    <span class="fw-bold text-secondary small">💰 TỔNG TIỀN TẠM TÍNH:</span>
+                                    <span class="fs-4 fw-bold" id="live-total-box" style="color:var(--brand)">0đ</span>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-sm-6">
+                                        <button id="btn-add-cart" class="btn-add-cart-detail" onclick="addToCart(${id}, '${name.replace(/'/g, "\\'")}', ${baseFoodPrice}, '${imageArray[0]}')"><i class="bi bi-cart-plus me-1"></i> THÊM VÀO GIỎ</button>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <button class="btn-buy-now" onclick="buyNow(${id}, '${name.replace(/'/g, "\\'")}', ${baseFoodPrice}, '${imageArray[0]}')"><i class="bi bi-bag-check me-1"></i> ĐẶT NGAY</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                
+                calculateLivePrice();
+                loadReviews(id);
+            } catch (err) {
+                document.getElementById('detail-content').innerHTML = `<div class="text-center py-5"><h5>😕 ${err.message}</h5><a href="index.html" class="btn btn-sm btn-warning mt-2 fw-bold text-white">← Quay lại thực đơn</a></div>`;
+            }
+        }
+        function addToCart(id, name, price, img) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const selectedToppings = getSelectedToppings();
+            let extraPrice = selectedToppings.reduce((sum, v) => sum + v.extraPrice, 0);
+            const itemPriceWithVariants = price + extraPrice;
+
+            const toppingSuffix = selectedToppings.length > 0 ? ` (${selectedToppings.map(v => v.name).join(', ')})` : '';
+            const finalCartName = name + toppingSuffix;
+
+            const idx = cart.findIndex(item => item.id === id && item.name === finalCartName);
+            if (idx > -1) {
+                cart[idx].quantity += currentQuantity;
+            } else {
+                cart.push({ id, name: finalCartName, price: itemPriceWithVariants, img, quantity: currentQuantity });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            
+            const btn = document.getElementById('btn-add-cart');
+            if (btn) { 
+                btn.innerHTML = '✓ Đã thêm vào giỏ!'; btn.disabled = true; 
+                setTimeout(() => { btn.innerHTML = '<i class="bi bi-cart-plus"></i> THÊM VÀO GIỎ HÀNG'; btn.disabled = false; }, 1800); 
+            }
+            showToast(`Đã thêm ${currentQuantity} phần <b>${finalCartName}</b> vào giỏ!`);
+        }
+
+        function buyNow(id, name, price, img) {
+            addToCart(id, name, price, img);
+            window.location.href = 'cart.html';
+        }
+
+        async function loadReviews(id) {
+            try {
+                const res = await fetch(`/api/Reviews/food/${id}`);
+                const reviews = await res.json();
+                const list = document.getElementById('review-list');
+                if (!reviews || reviews.length === 0) {
+                    list.innerHTML = `<div class="text-center text-muted py-4"><i class="bi bi-chat-left-text" style="font-size:1.8rem;opacity:.3"></i><p class="mt-2 small mb-0">Món ăn này chưa có bình luận nào.</p></div>`;
+                    return;
+                }
+                list.innerHTML = reviews.map(r => `
+                    <div class="review-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="reviewer"><i class="bi bi-person-circle me-1" style="color:var(--brand)"></i>${r.username || 'Ẩn danh'}</span>
+                            <span style="color:#f59e0b; font-size:0.75rem;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+                        </div>
+                        <p class="review-content">${r.content || ''}</p>
+                        <span class="review-date"><i class="bi bi-clock me-1"></i>${new Date(r.reviewDate).toLocaleDateString('vi-VN')}</span>
+                    </div>`).join('');
+            } catch { document.getElementById('review-list').innerHTML = '<p class="text-muted text-center py-2">Không nạp được bình luận.</p>'; }
+        }
+
+        async function submitReview() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) { showToast('Vui lòng đăng nhập hệ thống để bình luận!', 'info'); return; }
+            const content = document.getElementById('comment').value.trim();
+            if (!content) { showToast('Vui lòng gõ nội dung nhận xét!', 'error'); return; }
+            const btn = document.getElementById('btn-review');
+            btn.disabled = true; btn.innerHTML = 'Đang gửi...';
+            try {
+                const res = await fetch('/api/Reviews', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ foodId: parseInt(foodIdParam), userId: parseInt(userId), content, rating: parseInt(document.getElementById('rating').value) })
+                });
+                if (res.ok) {
+                    showToast('Đã gửi bình luận hóa đơn thành công!');
+                    document.getElementById('comment').value = '';
+                    loadReviews(foodIdParam);
+                } else { showToast('Gửi đánh giá thất bại!', 'error'); }
+            } catch { showToast('Lỗi đường truyền mạng!', 'error'); }
+            btn.disabled = false; btn.innerHTML = '<i class="bi bi-send me-1"></i> Gửi đánh giá ngay';
+        }
+
+        loadProductDetail();
+        updateCartCount();
+    </script>
+</body>
+
+</html>

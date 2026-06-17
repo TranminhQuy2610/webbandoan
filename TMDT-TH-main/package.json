@@ -1,0 +1,14 @@
+{
+  "name": "webbandoan-assets",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "concat-cli": "^4.0.0",
+    "csso": "^5.0.0",
+    "terser": "^5.17.0"
+  },
+  "scripts": {
+    "build:assets": "node build-assets.js",
+    "build": "npm run build:assets"
+  }
+}

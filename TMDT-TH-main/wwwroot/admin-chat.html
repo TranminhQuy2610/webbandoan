@@ -1,0 +1,246 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Chat</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            display: flex;
+            height: 100vh;
+        }
+
+        #users {
+            width: 280px;
+            border-right: 1px solid #ddd;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .user-item {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+            .user-item:hover {
+                background: #f0f0f0;
+            }
+
+        .active {
+            background: #ffe5dc !important;
+            font-weight: bold;
+        }
+
+        #chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chat-header {
+            padding: 20px;
+            background: #FF6B35;
+            color: white;
+            font-weight: bold;
+        }
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f7f7f7;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+
+        .user {
+            background: white;
+            border: 1px solid #ddd;
+        }
+
+        .admin {
+            background: #FF6B35;
+            color: white;
+            margin-left: auto;
+        }
+
+        #send-box {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+
+            #send-box input {
+                flex: 1;
+                border: none;
+                outline: none;
+                padding: 18px;
+            }
+
+            #send-box button {
+                border: none;
+                background: #FF6B35;
+                color: white;
+                padding: 18px 30px;
+                cursor: pointer;
+            }
+    </style>
+</head>
+
+<body>
+
+    <div id="users"></div>
+
+    <div id="chat-area">
+        <div id="chat-header">
+            Chọn khách hàng
+        </div>
+
+        <div id="messages"></div>
+
+        <div id="send-box">
+            <input type="text" id="reply-input" placeholder="Nhập phản hồi..." onkeypress="checkEnter(event)">
+            <button onclick="sendReply()">
+                Gửi
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+
+    <script>
+        // 1. Cấu hình kết nối SignalR giống hệt bên User
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .withAutomaticReconnect()
+            .build();
+
+        let selectedGuest = null;
+        let activeUsersList = []; // Mảng quản lý danh sách các user/khách đã gửi tin nhắn
+
+        // 2. Lắng nghe tin nhắn thời gian thực từ Hub đẩy về
+        connection.on("ReceiveMessage", function (sender, receiver, message) {
+            // Xác định xem ai là người gửi/nhận liên quan đến Admin
+            if (receiver === "Admin" || sender === "Admin") {
+                const userKey = (sender === "Admin") ? receiver : sender;
+
+                // Thêm userKey vào danh sách hiển thị bên trái nếu chưa tồn tại
+                addUserToList(userKey);
+
+                // Nếu admin đang chọn đúng user này để chat, hiển thị tin nhắn lên màn hình luôn
+                if (selectedGuest === userKey) {
+                    appendSingleMessage(sender === "Admin" ? "admin" : "user", message, new Date().toLocaleTimeString());
+                }
+            }
+        });
+
+        // 3. Lắng nghe lịch sử chat từ Database đổ về khi Admin bấm chọn 1 User
+        connection.on("ReceiveChatHistory", function (history) {
+            const box = document.getElementById("messages");
+            if (!box) return;
+            box.innerHTML = ""; // Xóa sạch giao diện tin nhắn cũ
+
+            history.forEach(msg => {
+                // msg.sender bên Hub trả về đã được map chuẩn thành "user" hoặc "admin"
+                appendSingleMessage(msg.sender, msg.text, msg.time);
+            });
+        });
+
+        // Hàm click chọn một người dùng từ danh sách bên trái
+        function selectUser(id) {
+            selectedGuest = id;
+            document.getElementById("chat-header").innerText = "Đang chat với " + id;
+
+            // Đổi màu nền active cho item được chọn
+            document.querySelectorAll('.user-item').forEach(el => el.classList.remove('active'));
+            const activeEl = document.getElementById("user-" + id);
+            if (activeEl) activeEl.classList.add('active');
+
+            // Gọi lên Hub yêu cầu nạp lịch sử từ SQL Server
+            if (connection.state === signalR.HubConnectionState.Connected) {
+                connection.invoke("LoadChatHistory", id).catch(err => console.error(err));
+            }
+        }
+
+        // Hàm xử lý bấm nút gửi tin nhắn phản hồi
+        function sendReply() {
+            if (!selectedGuest) {
+                alert("Vui lòng chọn một khách hàng từ danh sách bên trái trước khi nhắn!");
+                return;
+            }
+
+            const input = document.getElementById("reply-input");
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Admin gọi hàm SendMessage trong ChatHub (Sender = "Admin", Receiver = selectedGuest)
+            connection.invoke("SendMessage", "Admin", selectedGuest, text)
+                .then(() => {
+                    input.value = ""; // Xóa text box sau khi gửi thành công
+                })
+                .catch(err => console.error("Lỗi gửi phản hồi Admin: ", err));
+        }
+
+        // Hàm bổ sung phụ trợ hiển thị giao diện tin nhắn
+        function appendSingleMessage(senderClass, text, time) {
+            const box = document.getElementById("messages");
+            if (!box) return;
+
+            const div = document.createElement("div");
+            div.className = "message " + senderClass; // "user" hoặc "admin" trùng khớp với CSS class của bạn
+
+            div.innerHTML = text + `
+                    <div style="font-size:11px; opacity:.7; margin-top:4px;">
+                        ${time}
+                    </div>`;
+
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight; // Tự động cuộn xuống dưới cùng
+        }
+
+        // Hàm hiển thị danh sách người dùng bên thanh bên trái
+        function addUserToList(id) {
+            if (activeUsersList.includes(id)) return; // Nếu có rồi thì bỏ qua
+
+            activeUsersList.push(id);
+            const usersDiv = document.getElementById("users");
+
+            const div = document.createElement("div");
+            div.id = "user-" + id;
+            div.className = "user-item";
+            if (selectedGuest === id) div.className += " active";
+
+            div.innerHTML = "👤 " + id;
+            div.onclick = () => selectUser(id);
+
+            usersDiv.appendChild(div);
+        }
+
+        function checkEnter(event) {
+            if (event.key === "Enter") {
+                sendReply();
+            }
+        }
+
+        // Khởi động kết nối SignalR
+        connection.start()
+            .then(() => {
+                console.log("Admin kết nối luồng chat Real-time thành công!");
+                // Nếu trước đó đã lỡ chọn user nào thì load lại luôn
+                if (selectedGuest) selectUser(selectedGuest);
+            })
+            .catch(err => console.error("Admin kết nối SignalR thất bại: ", err));
+    </script>
+
+</body>
+</html>

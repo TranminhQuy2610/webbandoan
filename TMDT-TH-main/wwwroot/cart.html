@@ -1,0 +1,339 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng – FoodApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav class="top-nav">
+        <div class="container d-flex align-items-center gap-3">
+            <a href="index.html" class="brand"><i class="bi bi-fire" style="color:var(--brand)"></i>Food<span>App</span></a>
+            <span class="text-white ms-auto small opacity-50">Giỏ hàng</span>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <h1><i class="bi bi-cart3 me-2"></i>Giỏ hàng của bạn</h1>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <div id="cart-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="checkout-card">
+                    <div class="card-head"><i class="bi bi-bag-check me-2"></i>Thông tin đặt hàng</div>
+                    <div class="card-body">
+                        <div class="form-group-custom">
+                            <label><i class="bi bi-person me-1"></i>Tên người nhận *</label>
+                            <input type="text" id="rec_name" class="input-custom" placeholder="Nhập họ và tên...">
+                        </div>
+                        <div class="form-group-custom">
+                            <label><i class="bi bi-telephone me-1"></i>Số điện thoại *</label>
+                            <input type="tel" id="rec_phone" class="input-custom" placeholder="0912 345 678">
+                        </div>
+                        <div class="form-group-custom">
+                            <label><i class="bi bi-geo-alt me-1"></i>Địa chỉ giao hàng *</label>
+                            <textarea id="rec_address" class="input-custom" rows="2" placeholder="Số nhà, đường, phường/xã..."></textarea>
+                        </div>
+
+                        <hr style="border-color:#f0f0f0">
+                        <div class="discount-title fw-bold mb-2">Phương thức thanh toán</div>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="COD" checked>
+                            <span class="payment-option-label">💵 Tiền mặt khi nhận hàng (COD)</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="Bank">
+                            <span class="payment-option-label">🏦 Chuyển khoản ngân hàng (VietQR)</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="VNPAY">
+                            <span class="payment-option-label">💳 Thanh toán trực tuyến qua VNPAY</span>
+                        </label>
+
+                        <div class="discount-section mt-3">
+                            <div class="discount-title">🏷️ Mã giảm giá (chọn để áp dụng)</div>
+                            <div class="discount-item">
+                                <input type="checkbox" id="disc_holiday" class="discount-check" onchange="recalcTotal()">
+                                <label for="disc_holiday">🎉 Ngày lễ <span class="badge" style="background:#ef4444;color:#fff;font-size:.7rem;border-radius:50px;padding:2px 8px">-20%</span></label>
+                            </div>
+                            <div class="discount-item">
+                                <input type="checkbox" id="disc_student" class="discount-check" onchange="recalcTotal()">
+                                <label for="disc_student">🎓 Sinh viên <span class="badge" style="background:#3b82f6;color:#fff;font-size:.7rem;border-radius:50px;padding:2px 8px">-10%</span></label>
+                            </div>
+                        </div>
+
+                        <div class="price-row"><span>Tạm tính:</span><span id="sub-total">0đ</span></div>
+                        <div class="price-row" id="discount-row" style="display:none"><span class="discount-val">Giảm giá:</span><span id="discount-amount" class="discount-val">-0đ</span></div>
+                        <div class="price-row total"><span>Tổng cộng:</span><span id="total-price" class="price-val">0đ</span></div>
+
+                        <button class="btn-checkout mt-3" id="btn-checkout" onclick="checkout()">
+                            <i class="bi bi-bag-check"></i> XÁC NHẬN ĐẶT HÀNG
+                        </button>
+                        <a href="index.html" class="btn-secondary-link">← Tiếp tục mua sắm</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="qr-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9998;align-items:center;justify-content:center">
+        <div class="qr-modal-inner">
+            <div class="qr-modal-head">🏦 Thanh toán chuyển khoản</div>
+            <div class="qr-modal-body">
+                <p class="text-muted mb-3">Quét mã QR để thanh toán vào tài khoản:</p>
+                <img id="qrImage" src="" alt="QR" width="220" height="220" style="max-width:220px;border-radius:12px;border:4px solid #f0f0f0" class="mb-3">
+                <div style="background:#fff8e1;border-radius:10px;padding:12px;text-align:left;margin-bottom:16px">
+                    <div><b>Nội dung CK:</b> <span id="qrMemo" class="fw-bold" style="color:#FF6B35"></span></div>
+                    <div><b>Số tiền:</b> <span id="qrAmount" class="fw-bold"></span></div>
+                </div>
+                <p class="text-muted" style="font-size:.85rem">Sau khi chuyển khoản thành công, nhấn nút bên dưới.</p>
+                <button onclick="finishQR()" style="background:var(--brand);color:#fff;border:none;padding:12px 32px;border-radius:10px;font-weight:700;cursor:pointer;width:100%">
+                    ✅ Tôi đã chuyển khoản xong!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script src="dist/common.min.js"></script>
+    <script>
+        let currentSubtotal = 0;
+
+        // HIỂN THỊ CẢNH BÁO NẾU ĐƠN VỊ VNPAY TRẢ VỀ THẤT BẠI
+        if (new URLSearchParams(window.location.search).get('payment') === 'fail') {
+            alert('❌ Thanh toán qua cổng VNPAY thất bại hoặc đã bị hủy bỏ. Vui lòng thử lại!');
+        }
+
+        // HÀM RENDER GIỎ HÀNG: Giữ nguyên giá tiền đã bao gồm Topping được lưu từ trang detail
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const list = document.getElementById('cart-list');
+            let subtotal = 0;
+
+            if (cart.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="icon">🛒</div>
+                        <h5 class="fw-bold">Giỏ hàng trống!</h5>
+                        <p class="text-muted mb-4">Hãy thêm một vài món ăn yêu thích vào giỏ nhé</p>
+                        <a href="index.html" style="background:var(--brand);color:#fff;padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:700">🛍️ Mua sắm ngay</a>
+                    </div>`;
+                document.getElementById('total-price').innerText = '0đ';
+                document.getElementById('sub-total').innerText = '0đ';
+                document.getElementById('btn-checkout').disabled = true;
+                currentSubtotal = 0;
+                return;
+            }
+
+            document.getElementById('btn-checkout').disabled = false;
+            list.innerHTML = cart.map((item, index) => {
+                // SỬA LỖI: item.price lúc này đã là giá ĐÃ CỘNG TOPPING từ trang chi tiết truyền sang
+                const total = item.price * item.quantity;
+                subtotal += total;
+                return `
+                    <div class="cart-item-row">
+                        <img src="${item.img}" alt="${item.name}" class="cart-item-img" width="60" height="60" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(item.name)}&size=120&background=FF6B35&color=fff'">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">${item.price.toLocaleString('vi-VN')}đ / phần</div>
+                        </div>
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQty(${index}, ${item.quantity - 1})">−</button>
+                            <span class="qty-num">${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQty(${index}, ${item.quantity + 1})">+</button>
+                        </div>
+                        <div class="cart-item-total">${total.toLocaleString('vi-VN')}đ</div>
+                        <button class="btn-remove" onclick="removeItem(${index})" title="Xóa"><i class="bi bi-trash"></i></button>
+                    </div>`;
+            }).join('');
+
+            currentSubtotal = subtotal;
+            document.getElementById('sub-total').innerText = subtotal.toLocaleString('vi-VN') + 'đ';
+            recalcTotal();
+
+            const userId = localStorage.getItem('userId');
+            const btnCheckout = document.getElementById('btn-checkout');
+            
+            if (!userId || userId === 'null') {
+                btnCheckout.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> ĐĂNG NHẬP ĐỂ ĐẶT HÀNG';
+                btnCheckout.style.background = '#1a1a2e'; 
+                btnCheckout.setAttribute('onclick', "window.location.href='login.html?redirect=cart.html'");
+            } else {
+                btnCheckout.innerHTML = '<i class="bi bi-bag-check"></i> XÁC NHẬN ĐẶT HÀNG';
+                btnCheckout.style.background = 'var(--brand-gradient)';
+                btnCheckout.setAttribute('onclick', 'checkout()');
+            }
+        }
+
+        // TÍNH LẠI TỔNG TIỀN SAU GIẢM GIÁ (ĐỒNG BỘ DECORATOR PATTERN CỦA C#)
+        function recalcTotal() {
+            const isHoliday = document.getElementById('disc_holiday').checked;
+            const isStudent = document.getElementById('disc_student').checked;
+            let final = currentSubtotal;
+            if (isHoliday) final = final * 0.8;
+            if (isStudent) final = final * 0.9;
+            final = Math.round(final);
+            const saved = currentSubtotal - final;
+
+            document.getElementById('total-price').innerText = final.toLocaleString('vi-VN') + 'đ';
+            const discRow = document.getElementById('discount-row');
+            if (saved > 0) {
+                discRow.style.display = 'flex';
+                document.getElementById('discount-amount').innerText = '-' + Math.round(saved).toLocaleString('vi-VN') + 'đ';
+            } else {
+                discRow.style.display = 'none';
+            }
+        }
+
+        // CẬP NHẬT SỐ LƯỢNG: Giữ nguyên thuộc tính giá gốc + topping cũ của sản phẩm
+        function updateQty(index, qty) {
+            if (qty < 1) { removeItem(index); return; }
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart[index].quantity = parseInt(qty);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const name = cart[index].name;
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+            showToast(`Đã xóa "${name}" khỏi giỏ hàng`, 'info');
+        }
+
+        // HÀM CHECKOUT GỬI DATA SANG BACKEND C#
+        async function checkout() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) { showToast('Giỏ hàng trống!', 'error'); return; }
+
+            const name = document.getElementById('rec_name').value.trim();
+            const phone = document.getElementById('rec_phone').value.trim();
+            const address = document.getElementById('rec_address').value.trim();
+            const userId = localStorage.getItem('userId');
+            const paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'COD';
+
+            if (!name) { showToast('Vui lòng nhập tên người nhận!', 'error'); return; }
+            if (!phone) { showToast('Vui lòng nhập số điện thoại!', 'error'); return; }
+            if (!address) { showToast('Vui lòng nhập địa chỉ giao hàng!', 'error'); return; }
+            if (!userId) { 
+                showToast('Vui lòng đăng nhập để đặt hàng!', 'error'); 
+                setTimeout(() => window.location.href = 'login.html', 1200); 
+                return; 
+            }
+
+            const discountTypes = [];
+            if (document.getElementById('disc_holiday').checked) discountTypes.push('Holiday');
+            if (document.getElementById('disc_student').checked) discountTypes.push('Student');
+
+            // CHÍ MẠNG: Đóng gói Request gửi đúng giá đã cộng Topping (item.price) lên API Checkout
+            const requestBody = {
+                userId: parseInt(userId),
+                items: cart.map(item => ({ 
+                    foodId: item.id, 
+                    quantity: item.quantity, 
+                    price: parseFloat(item.price) // Đảm bảo truyền số thực đã có tiền topping lên C#
+                })),
+                paymentMethod,
+                discountTypes,
+                receiverName: name,
+                receiverPhone: phone,
+                receiverAddress: address
+            };
+
+            const btn = document.getElementById('btn-checkout');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Đang xử lý đơn hàng...';
+
+            try {
+                const res = await fetch('/api/Orders/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+                const result = await res.json();
+
+                if (res.ok) {
+                    if (paymentMethod === 'VNPAY' && result.paymentUrl) {
+                        showToast('💳 Đang chuyển hướng sang cổng thanh toán bảo mật VNPAY...', 'success');
+                        localStorage.removeItem('cart');
+                        setTimeout(() => { window.location.href = result.paymentUrl; }, 1000);
+                    } 
+                    else if (paymentMethod === 'Bank') {
+                        const totalStr = result.total ? Math.round(result.total).toString() : '0';
+                        const myBank = 'TPB', mySTK = '00003895020', myName = 'TRAN MINH QUY';
+                        const memo = 'DH' + result.orderId;
+                        const qrUrl = `https://img.vietqr.io/image/${myBank}-${mySTK}-compact2.png?amount=${totalStr}&addInfo=${memo}&accountName=${encodeURIComponent(myName)}`;
+                        
+                        document.getElementById('qrImage').src = qrUrl;
+                        document.getElementById('qrMemo').innerText = memo;
+                        document.getElementById('qrAmount').innerText = parseInt(totalStr).toLocaleString('vi-VN') + 'đ';
+                        
+                        document.getElementById('qr-overlay').style.display = 'flex';
+                    } 
+                    else {
+                        showToast('🎉 Đặt hàng thành công! Đang chuyển đến lịch sử...', 'success');
+                        setTimeout(() => {
+                            localStorage.removeItem('cart');
+                            window.location.href = 'history.html';
+                        }, 1500);
+                    }
+                } else {
+                    showToast(result.message || 'Lỗi đặt hàng, vui lòng thử lại!', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-bag-check"></i> XÁC NHẬN ĐẶT HÀNG';
+                }
+            } catch (err) {
+                showToast('Lỗi kết nối server mạng!', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-bag-check"></i> XÁC NHẬN ĐẶT HÀNG';
+            }
+        }
+
+        function finishQR() {
+            localStorage.removeItem('cart');
+            document.getElementById('qr-overlay').style.display = 'none';
+            showToast('🎉 Cảm ơn bạn đã đặt hàng!', 'success');
+            setTimeout(() => window.location.href = 'history.html', 1500);
+        }
+
+        const savedUser = localStorage.getItem('username');
+        if (savedUser && savedUser !== 'null') {
+            document.getElementById('rec_name').value = savedUser;
+
+            const userId = localStorage.getItem('userId');
+            if (userId) {
+                fetch(`/api/Users/${userId}`).then(r => r.json()).then(u => {
+                    if (u.phone) document.getElementById('rec_phone').value = u.phone;
+                    if (u.address) document.getElementById('rec_address').value = u.address;
+                }).catch(() => { });
+            }
+        }
+
+        renderCart();
+    </script>
+</body>
+
+</html>
